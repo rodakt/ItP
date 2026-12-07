@@ -33,6 +33,8 @@ Special methods are written so that Python can call them. Your code should use t
 
 :::
 
+The examples in the exercises are sessions of the interactive interpreter, so they are ready-made doctests. Copy them into the docstring of your class, run them with `doctest` (Lab 5) as you write the class, and add examples of your own for the cases they miss.
+
 ## 2. String representation
 
 Every object has two string representations. The *official* one is returned by `repr(x)` and is meant for the programmer: it should be unambiguous and, if possible, look like a Python expression that recreates the object. The *informal* one is returned by `str(x)` and is meant for the user of a program. The module `datetime` of the standard library shows the difference:
@@ -304,7 +306,7 @@ In a condition, an object is converted to a `bool` by `__bool__()`. Without that
 
 ::: {.callout-tip #exercise-10-5 title="Exercise 10.5"}
 
-A *queue* is a collection in which elements are added at one end, the back, and removed at the other, the front: the first element added is the first removed (FIFO, first in, first out). A queue of bounded capacity can be kept in a list of fixed length used as a *ring buffer*. Write a class `Queue` with the non-public attributes:
+A *queue* is a collection in which elements are added at one end, the back, and removed at the other, the front: the first element added is the first removed (FIFO, first in, first out). A queue of bounded capacity can be kept in a list of fixed length used as a *ring buffer*. Write a class `Queue` in a module `ring_queue.py` (not `queue.py`, which is the name of a module of the standard library), with the non-public attributes:
 
 * `_data`, a list of length `capacity`, initially of `None` values,
 * `_front`, the index of the front element in `_data`, initially 0,
@@ -357,6 +359,8 @@ IndexError: queue is full
 >>> eval(repr(q))
 Queue(3, [40])
 ```
+
+[Here](https://github.com/rodakt/ItP/blob/2026-27/tests/lab_10/test_ring_queue.py) you can find `unittest` tests of the class (Lab 6). Save them as `test_ring_queue.py` in the directory of your `ring_queue.py` and run them.
 
 1. Why does `bool(q)` work without a method `__bool__()`? Why do `len(q)` and `if q:` make the methods `size()` and `is_empty()` of the class `Stack` of Exercise 9.6 unnecessary?
 2. Why are `dequeue()` and `enqueue()` fast for any capacity, unlike `list.pop(0)`, which you timed in Exercise 9.6?
@@ -545,9 +549,9 @@ A callable object is an alternative to a closure (Lab 8): `make_linear(a, b)` re
 
 ::: {.callout-tip #exercise-10-8 title="Exercise 10.8"}
 
-Generalize `LinearFunction` to a class `Polynomial`, whose instances represent polynomials $a_0 + a_1 x + \dots + a_n x^n$, initialized with the list of coefficients $[a_0, a_1, \ldots, a_n]$. Trailing zero coefficients are removed, so the list of the zero polynomial is empty. The class should have:
+Generalize `LinearFunction` to a class `Polynomial`, whose instances represent polynomials $a_0 + a_1 x + \dots + a_n x^n$, initialized with the list of coefficients $[a_0, a_1, \ldots, a_n]$. Write it in a module `polynomial.py`. Trailing zero coefficients are removed, so the list of the zero polynomial is empty. The class should have:
 
-* `__repr__()` and `__str__()`, as in the example below; the terms are written from the highest power, without zero terms and coefficients equal to 1,
+* `__repr__()` and `__str__()`, as in the example below; the terms are written from the highest power, without zero terms; the coefficients 1 and -1 are written as a sign only, except in the constant term,
 * `degree()`, returning the degree of the polynomial; by convention, the zero polynomial has degree $-1$ here,
 * `__call__(x)`, returning the value at `x`, computed with Horner's scheme: $a_0 + x(a_1 + x(a_2 + \dots + x(a_{n-1} + x a_n)\dots))$,
 * `__eq__()`, `__add__()`, `__sub__()`, `__mul__()` and `__neg__()`, with polynomials and numbers as the other operand, and the reflected methods,
@@ -576,9 +580,13 @@ x^2 - x
 3x^3 - 9x^2 + 9x - 3
 >>> print(p.derivative())
 2x - 2
+>>> print(Polynomial([1, 0, -1]))
+-x^2 + 1
 >>> print(Polynomial([]))
 0
 ```
+
+[Here](https://github.com/rodakt/ItP/blob/2026-27/tests/lab_10/test_polynomial.py) you can find `unittest` tests of the class. Save them as `test_polynomial.py` in the directory of your `polynomial.py` and run them.
 
 1. Why does `sum([p, q, q])` work?
 2. What is `p(q)`, if `q` is a `Polynomial`? Check that `p(Polynomial([1, 1]))` is the polynomial $x^2$, and explain.
