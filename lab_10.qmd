@@ -17,10 +17,10 @@ Compare `type(x).__getitem__(x, i)` with Lab 9: `x.method()` is `type(x).method(
 | `repr(x)`, `str(x)`, `print(x)` | `__repr__()`, `__str__()` | 2 |
 | `x == y`, `x < y`, ... | `__eq__()`, `__lt__()`, ... | 3 |
 | `hash(x)` | `__hash__()` | 3 |
-| `len(x)`, `x[i]`, `x[i] = v`, `v in x` | `__len__()`, `__getitem__()`, `__setitem__()`, `__contains__()` | 4 |
-| `bool(x)`, `if x:` | `__bool__()` | 4 |
-| `x + y`, `x * y`, `-x`, ... | `__add__()`, `__mul__()`, `__neg__()`, ... | 5 |
-| `x(arg1, arg2)` | `__call__()` | 6 |
+| `len(x)`, `x[i]`, `x[i] = v`, `v in x` | `__len__()`, `__getitem__()`, `__setitem__()`, `__contains__()` | 5 |
+| `bool(x)`, `if x:` | `__bool__()` | 5 |
+| `x + y`, `x * y`, `-x`, ... | `__add__()`, `__mul__()`, `__neg__()`, ... | 6 |
+| `x(arg1, arg2)` | `__call__()` | 7 |
 | `with x:` | `__enter__()`, `__exit__()` | Lab 6 |
 | `for v in x:`, `next(x)` | `__iter__()`, `__next__()` | Lab 11 |
 
@@ -159,7 +159,7 @@ If instances should be used as dictionary keys, define `__hash__()` from the att
         return hash((self.lo, self.hi))
 ```
 
-Do this only for objects that are not changed after creation. Lists and dictionaries are unhashable for that reason: if a key changed, its hash would no longer match the place where the dictionary keeps it. Here, the interval is not meant to be changed: there is no method that changes `lo` or `hi`. Section 7 shows how to make the attributes read-only.
+Do this only for objects that are not changed after creation. Lists and dictionaries are unhashable for that reason: if a key changed, its hash would no longer match the place where the dictionary keeps it. Here, the interval is not meant to be changed: there is no method that changes `lo` or `hi`. The next section shows how to make the attributes read-only.
 
 ::: {.callout-tip #exercise-10-2 title="Exercise 10.2"}
 
@@ -217,279 +217,7 @@ TypeError: '<' not supported between instances of 'Version' and 'str'
 
 :::
 
-## 4. Containers
-
-The built-in function `len(x)` calls `x.__len__()`, which must return a non-negative integer. Indexing `x[i]` calls `x.__getitem__(i)`, the assignment `x[i] = v` calls `x.__setitem__(i, v)`, and `del x[i]` calls `x.__delitem__(i)`. A class with `__len__()` and `__getitem__()` behaves like a sequence. Its elements need not be stored anywhere; they can be computed when requested:
-
-```python
-class Squares:
-    """The squares 0, 1, 4, ..., (n - 1)**2, computed on demand."""
-
-    def __init__(self, n):
-        self.n = n
-
-    def __repr__(self):
-        return f'Squares({self.n!r})'
-
-    def __len__(self):
-        return self.n
-
-    def __getitem__(self, i):
-        if i < 0:            # negative indices count from the end, as for lists
-            i += self.n
-        if not 0 <= i < self.n:
-            raise IndexError('index out of range')
-        return i * i
-```
-
-```python
->>> s = Squares(10**12)
->>> len(s), s[3], s[-1]
-(1000000000000, 9, 999999999998000000000001)
->>> list(Squares(5))
-[0, 1, 4, 9, 16]
->>> sum(Squares(101)), 49 in Squares(10), 50 in Squares(10)
-(338350, True, False)
->>> for x in Squares(3):
-...     print(x)
-...
-0
-1
-4
-```
-
-`Squares(10**12)` takes almost no memory, just like `range(10**12)`, which is a sequence of the same kind. Note that the class defines no method for `for` loops, `list()`, `sum()` or `in`. If a class has no method `__iter__()` (Lab 11), Python iterates over it by calling `__getitem__()` with the indices 0, 1, 2, ..., until it raises `IndexError`. That is why `__getitem__()` must raise exactly `IndexError` for an index out of range. The operator `in` calls `__contains__()`, if the class defines it; otherwise it searches through the elements, here one by one. For `Squares(10**12)`, `50 in s` would compute $10^{12}$ squares; a method `__contains__()` can answer at once with `math.isqrt()`.
-
-In a condition, an object is converted to a `bool` by `__bool__()`. Without that method, `__len__()` is used: an empty container is false, as for the built-in ones (Lab 1). Without both, the object is true.
-
-In `x[1:5:2]`, the method `__getitem__()` receives a `slice` object, `slice(1, 5, 2)`, with the attributes `start`, `stop` and `step`. A class that supports slicing checks whether its argument is an integer or a slice with `isinstance()`.
-
-::: {.callout-tip #exercise-10-4 title="Exercise 10.4"}
-
-`numpy.linspace(start, stop, num)` returns `num` evenly spaced numbers from `start` to `stop`, both included. Write a class `Linspace` that represents such a sequence, without storing it, with the methods:
-
-* `__init__(start, stop, num=50)`; `num` must be a non-negative integer, otherwise `ValueError` is raised,
-* `__len__()`,
-* `__getitem__(i)`, returning the element with index `i` as a `float`, computed when requested; negative indices count from the end, and indices out of range raise `IndexError`,
-* `__repr__()`, returning e.g. `'Linspace(0, 1, 5)'`,
-* `__str__()`, returning the elements in square brackets, as for lists; if there are more than 10 of them, only the first three, `...` and the last three.
-
-```python
->>> xs = Linspace(0, 1, 5)
->>> len(xs), xs[0], xs[1], xs[-1]
-(5, 0.0, 0.25, 1.0)
->>> xs
-Linspace(0, 1, 5)
->>> print(xs)
-[0.0, 0.25, 0.5, 0.75, 1.0]
->>> xs[5]
-Traceback (most recent call last):
-    ...
-IndexError: index out of range
->>> list(xs), sum(xs), 0.75 in xs
-([0.0, 0.25, 0.5, 0.75, 1.0], 2.5, True)
->>> big = Linspace(0, 1, 10**12)
->>> len(big), big[0], big[-1]
-(1000000000000, 0.0, 1.0)
->>> print(Linspace(0, 100, 101))
-[0.0, 1.0, 2.0, ..., 98.0, 99.0, 100.0]
->>> list(Linspace(5, 5, 1)), list(Linspace(0, 1, 0))
-([5.0], [])
-```
-
-1. The last element must be exactly `stop`. The natural formula `start + i * step`, with `step = (stop - start) / (num - 1)` computed in `__init__()`, gives `0.9999999999999999` for `Linspace(0, 1, 50)[-1]`, and `start + (stop - start) * i / (num - 1)` gives `2.5999999999999996` for `Linspace(-0.7, 2.6, 2)[-1]`. Check it and fix the problem.
-2. What do `xs[1.5]` and `xs['a']` do in your class? Make them raise `TypeError`.
-3. Why do `list(xs)`, `sum(xs)` and `in` work, although the class has no method for them? What happens with `list(xs)` if `__getitem__()` returns `None` instead of raising `IndexError`?
-4. Make slicing work: `xs[1:4]` should be `Linspace(0.25, 0.75, 3)`. *Hint*: the slice of an arithmetic progression is an arithmetic progression, and `range(len(self))[i]` turns a slice `i` into a `range` of the selected indices.
-
-:::
-
-## 5. Arithmetic operators
-
-The binary operators call the special methods `__add__()` (`+`), `__sub__()` (`-`), `__mul__()` (`*`), `__truediv__()` (`/`), `__floordiv__()` (`//`), `__mod__()` (`%`), `__pow__()` (`**`) and `__matmul__()` (`@`), and the unary ones `__neg__()` (`-x`), `__pos__()` (`+x`) and `__abs__()` (`abs(x)`). Let us add interval arithmetic to the class `Interval`: the sum of intervals is the set of all sums $a + b$ with $a \in [a_1, a_2]$ and $b \in [b_1, b_2]$, i.e. $[a_1 + b_1, a_2 + b_2]$; a number $c$ is treated as the interval $[c, c]$:
-
-```python
-class Interval:
-    ...
-
-    def __add__(self, other):
-        if isinstance(other, (int, float)):
-            other = Interval(other, other)
-        if not isinstance(other, Interval):
-            return NotImplemented
-        return Interval(self.lo + other.lo, self.hi + other.hi)
-
-    def __radd__(self, other):
-        return self + other    # addition of intervals is commutative
-
-    def __neg__(self):
-        return Interval(-self.hi, -self.lo)
-
-    def __sub__(self, other):
-        return self + (-other)
-
-    def __rsub__(self, other):
-        return -self + other
-```
-
-```python
->>> x = Interval(1, 2)
->>> x + Interval(10, 20), -x
-(Interval(11, 22), Interval(-2, -1))
->>> x + 1, 1 + x, 1 - x
-(Interval(2, 3), Interval(2, 3), Interval(-1, 0))
->>> sum([x, x, x])
-Interval(3, 6)
->>> x - x
-Interval(-1, 1)
->>> x + 'a'
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-TypeError: unsupported operand type(s) for +: 'Interval' and 'str'
-```
-
-Python evaluates `x + y` as follows:
-
-1. If `type(x)` defines `__add__()`, call `x.__add__(y)`; return the result unless it is `NotImplemented`.
-2. Otherwise, if `type(y)` defines the *reflected* method `__radd__()`, call `y.__radd__(x)`; return the result unless it is `NotImplemented`.
-3. Otherwise, raise `TypeError`.
-
-In `1 + x`, the method `int.__add__()` does not know intervals and returns `NotImplemented`, so `x.__radd__(1)` is called. Without `__radd__()`, `sum()` would not work either, since it starts from `0` and computes `0 + x` first. Each binary operator has its reflected method: `__rsub__()`, `__rmul__()`, and so on. Note that `x - x` is not `Interval(0, 0)`: interval arithmetic does not know that both operands are the same number. This *dependency problem* makes interval bounds of complicated expressions much wider than necessary.
-
-The augmented assignment `x += y` calls `x.__iadd__(y)`, if the class defines it. Otherwise, it is `x = x + y`, which binds `x` to a new object. Lists define `__iadd__()`, which extends the list in place, like `extend()`; this is why `a += [1]` changes the list for all the names bound to it, and `a = a + [1]` does not.
-
-::: {.callout-tip #exercise-10-5 title="Exercise 10.5"}
-
-Write a class `Array` whose instances are one-dimensional arrays of numbers with element-wise arithmetic, as in NumPy. Keep the elements in a list. The class should have the methods:
-
-* `__init__(iterable)`, storing the elements of `iterable` in a new list,
-* `__repr__()` and `__str__()`, as in the example below; for more than 10 elements, only the first three, `...` and the last three are shown, as in Exercise 10.4,
-* `__len__()`, `__getitem__(i)` and `__setitem__(i, value)`,
-* `__eq__()`: arrays are equal if they have equal elements,
-* `__add__()`, `__sub__()` and `__mul__()`, element-wise; the other operand is an `Array` of the same length (otherwise `ValueError` is raised) or a number, which is combined with every element,
-* `__radd__()`, `__rsub__()`, `__rmul__()` and `__neg__()`,
-* `__matmul__()`: `a @ b` is the dot product $\sum_i a_i b_i$ of arrays of the same length.
-
-```python
->>> a = Array(range(5))
->>> a
-Array([0, 1, 2, 3, 4])
->>> print(a)
-[0, 1, 2, 3, 4]
->>> len(a), a[2]
-(5, 2)
->>> a[2] = 10
->>> a
-Array([0, 1, 10, 3, 4])
->>> b = Array(range(5))
->>> a == b, b == Array([0, 1, 2, 3, 4]), b == [0, 1, 2, 3, 4]
-(False, True, False)
->>> a + b, a - b, a * b
-(Array([0, 2, 12, 6, 8]), Array([0, 0, 8, 0, 0]), Array([0, 1, 20, 9, 16]))
->>> -a, 2 * b, b + 0.5, 1 - b
-(Array([0, -1, -10, -3, -4]), Array([0, 2, 4, 6, 8]), Array([0.5, 1.5, 2.5, 3.5, 4.5]), Array([1, 0, -1, -2, -3]))
->>> a @ b
-46
->>> a + Array([1, 2])
-Traceback (most recent call last):
-    ...
-ValueError: arrays of different lengths: 5 and 2
->>> d = Array(range(200))
->>> d
-Array([0, 1, 2, ..., 197, 198, 199])
->>> print(d)
-[0, 1, 2, ..., 197, 198, 199]
->>> sum(d * d) == d @ d == sum(k * k for k in range(200))
-True
-```
-
-1. Why must `__init__()` copy the elements into a new list, instead of storing `iterable` itself, even if it is a list?
-2. Which of the reflected methods can simply call the non-reflected one, as `__radd__()` of `Interval` does, and which cannot?
-3. How does `sum(d * d)` iterate over an `Array`? What is `sum([a, b])`, and which method of `Array` does `sum()` call first?
-4. In NumPy, `a == b` returns an array of `True` and `False`. Why is a plain `bool` more appropriate for a class like ours? *Hint*: `if a == b:`, `a in list_of_arrays`.
-5. Should `Array` be hashable?
-
-:::
-
-## 6. Callable objects
-
-A call `x(arg1, arg2)` of an object that is not a function calls `x.__call__(arg1, arg2)`. An instance of a class with `__call__()` can thus be used wherever a function is expected:
-
-```python
-class LinearFunction:
-    """The function x -> a*x + b."""
-
-    def __init__(self, a, b):
-        self.a = a
-        self.b = b
-
-    def __call__(self, x):
-        return self.a * x + self.b
-
-    def __repr__(self):
-        return f'LinearFunction({self.a!r}, {self.b!r})'
-
-    def __str__(self):
-        sign = '+' if self.b >= 0 else '-'
-        return f'{self.a}x {sign} {abs(self.b)}'
-```
-
-```python
->>> f = LinearFunction(2, -1)
->>> print(f)
-2x - 1
->>> f(10), list(map(f, range(5)))
-(19, [-1, 1, 3, 5, 7])
->>> callable(f), callable(Interval(1, 2))
-(True, False)
-```
-
-A callable object is an alternative to a closure (Lab 8): `make_linear(a, b)` returning `lambda x: a * x + b` computes the same values. The object, however, keeps its data in attributes that can be read, it can have other methods and a readable representation, and its class can define operations on such functions. Functions, classes and bound methods are callable too, and `callable(x)` tells whether `x` can be called.
-
-::: {.callout-tip #exercise-10-6 title="Exercise 10.6"}
-
-Generalize `LinearFunction` to a class `Polynomial`, whose instances represent polynomials $a_0 + a_1 x + \dots + a_n x^n$, initialized with the list of coefficients $[a_0, a_1, \ldots, a_n]$. Trailing zero coefficients are removed, so the list of the zero polynomial is empty. The class should have:
-
-* `__repr__()` and `__str__()`, as in the example below; the terms are written from the highest power, without zero terms and coefficients equal to 1,
-* `degree()`, returning the degree of the polynomial; by convention, the zero polynomial has degree $-1$ here,
-* `__call__(x)`, returning the value at `x`, computed with Horner's scheme: $a_0 + x(a_1 + x(a_2 + \dots + x(a_{n-1} + x a_n)\dots))$,
-* `__eq__()`, `__add__()`, `__sub__()`, `__mul__()` and `__neg__()`, with polynomials and numbers as the other operand, and the reflected methods,
-* `derivative()`, returning the derivative.
-
-```python
->>> p = Polynomial([1, -2, 1])
->>> p
-Polynomial([1, -2, 1])
->>> print(p)
-x^2 - 2x + 1
->>> p.degree(), Polynomial([0, 0]).degree(), Polynomial([0, 0])
-(2, -1, Polynomial([]))
->>> p(3), [p(x) for x in range(4)]
-(4, [1, 0, 1, 4])
->>> q = Polynomial([-1, 1])
->>> print(q)
-x - 1
->>> q * q == p, p - q * q == 0
-(True, True)
->>> print(p + q)
-x^2 - x
->>> print(-q * 2 + 1)
--2x + 3
->>> print(3 * q * q * q)
-3x^3 - 9x^2 + 9x - 3
->>> print(p.derivative())
-2x - 2
->>> print(Polynomial([]))
-0
-```
-
-1. Why does `sum([p, q, q])` work? Add `__mul__()` and `__rmul__()` to the class `Interval`: the product of intervals is the smallest interval that contains the four products of their ends. Check that `p(Interval(0, 1))` works without changing `Polynomial`. Which methods of `Interval` does it use? Compare the result with the set of values of $p$ on $[0, 1]$.
-2. What is `p(q)`, if `q` is a `Polynomial`? Check that `p(Polynomial([1, 1]))` is the polynomial $x^2$, and explain.
-3. If NumPy is installed, compare `Polynomial` with `numpy.polynomial.Polynomial`.
-
-:::
-
-## 7. Non-public names and properties
+## 4. Non-public names and properties
 
 In Lab 9 you saw that nothing prevents the user of a class from changing its attributes, e.g. `a1.balance = 10**6` for a `BankAccount`. Python has no `private` attributes, as C++ and Java have. Instead, there is a convention: a name that starts with an underscore, such as `_data`, is *non-public*. It is a detail of the implementation, which may change without notice, and code outside the class should not use it. The convention also applies to functions, classes and module-level names: `_helper()` is a function of a module that is not meant to be imported from it.
 
@@ -556,7 +284,65 @@ class Person:
 
 The code that uses `Person` does not change: `alice.age` is still read and assigned like a plain attribute. This is why, as Lab 9 said, Python code does not need getters and setters for plain attributes: if a check is needed later, the attribute can be replaced with a property, without changing the interface of the class.
 
-::: {.callout-tip #exercise-10-7 title="Exercise 10.7"}
+::: {.callout-tip #exercise-10-4 title="Exercise 10.4"}
+
+Improve the classes `BankAccount` and `SavingsAccount` of Exercises 9.3 and 9.7.
+
+1. Store the balance in a non-public attribute `_balance`, and make `balance` and `number` read-only properties. Add `__repr__()`, returning e.g. `"BankAccount('1234567890', 1000)"`. Which question of Exercise 9.3 does it answer?
+2. Does `add_interest()` of `SavingsAccount` still work? Correct it: should it use `_balance` or `deposit()`?
+3. Run the tests of Exercise 9.7. Are new tests needed?
+4. Is the balance now protected? What can a user still do, and why is it considered their own fault?
+
+:::
+
+## 5. Containers
+
+The built-in function `len(x)` calls `x.__len__()`, which must return a non-negative integer. Indexing `x[i]` calls `x.__getitem__(i)`, the assignment `x[i] = v` calls `x.__setitem__(i, v)`, and `del x[i]` calls `x.__delitem__(i)`. A class with `__len__()` and `__getitem__()` behaves like a sequence. Its elements need not be stored anywhere; they can be computed when requested:
+
+```python
+class Squares:
+    """The squares 0, 1, 4, ..., (n - 1)**2, computed on demand."""
+
+    def __init__(self, n):
+        self.n = n
+
+    def __repr__(self):
+        return f'Squares({self.n!r})'
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, i):
+        if i < 0:            # negative indices count from the end, as for lists
+            i += self.n
+        if not 0 <= i < self.n:
+            raise IndexError('index out of range')
+        return i * i
+```
+
+```python
+>>> s = Squares(10**12)
+>>> len(s), s[3], s[-1]
+(1000000000000, 9, 999999999998000000000001)
+>>> list(Squares(5))
+[0, 1, 4, 9, 16]
+>>> sum(Squares(101)), 49 in Squares(10), 50 in Squares(10)
+(338350, True, False)
+>>> for x in Squares(3):
+...     print(x)
+...
+0
+1
+4
+```
+
+`Squares(10**12)` takes almost no memory, just like `range(10**12)`, which is a sequence of the same kind. Note that the class defines no method for `for` loops, `list()`, `sum()` or `in`. If a class has no method `__iter__()` (Lab 11), Python iterates over it by calling `__getitem__()` with the indices 0, 1, 2, ..., until it raises `IndexError`. That is why `__getitem__()` must raise exactly `IndexError` for an index out of range. The operator `in` calls `__contains__()`, if the class defines it; otherwise it searches through the elements, here one by one. For `Squares(10**12)`, `50 in s` would compute $10^{12}$ squares; a method `__contains__()` can answer at once with `math.isqrt()`.
+
+In a condition, an object is converted to a `bool` by `__bool__()`. Without that method, `__len__()` is used: an empty container is false, as for the built-in ones (Lab 1). Without both, the object is true.
+
+In `x[1:5:2]`, the method `__getitem__()` receives a `slice` object, `slice(1, 5, 2)`, with the attributes `start`, `stop` and `step`. A class that supports slicing checks whether its argument is an integer or a slice with `isinstance()`.
+
+::: {.callout-tip #exercise-10-5 title="Exercise 10.5"}
 
 A *queue* is a collection in which elements are added at one end, the back, and removed at the other, the front: the first element added is the first removed (FIFO, first in, first out). A queue of bounded capacity can be kept in a list of fixed length used as a *ring buffer*. Write a class `Queue` with the non-public attributes:
 
@@ -620,25 +406,239 @@ Queue(3, [40])
 
 :::
 
-::: {.callout-tip #exercise-10-8 title="Exercise 10.8"}
+::: {.callout-tip #exercise-10-6 title="Exercise 10.6"}
 
-Improve the classes `BankAccount` and `SavingsAccount` of Exercises 9.3 and 9.7.
+`numpy.linspace(start, stop, num)` returns `num` evenly spaced numbers from `start` to `stop`, both included. Write a class `Linspace` that represents such a sequence, without storing it, with the methods:
 
-1. Store the balance in a non-public attribute `_balance`, and make `balance` and `number` read-only properties. Add `__repr__()`, returning e.g. `"BankAccount('1234567890', 1000)"`. Which question of Exercise 9.3 does it answer?
-2. Does `add_interest()` of `SavingsAccount` still work? Correct it: should it use `_balance` or `deposit()`?
-3. Run the tests of Exercise 9.7. Are new tests needed?
-4. Is the balance now protected? What can a user still do, and why is it considered their own fault?
+* `__init__(start, stop, num=50)`; `num` must be a non-negative integer, otherwise `ValueError` is raised,
+* `__len__()`,
+* `__getitem__(i)`, returning the element with index `i` as a `float`, computed when requested; negative indices count from the end, and indices out of range raise `IndexError`,
+* `__repr__()`, returning e.g. `'Linspace(0, 1, 5)'`,
+* `__str__()`, returning the elements in square brackets, as for lists; if there are more than 10 of them, only the first three, `...` and the last three.
+
+```python
+>>> xs = Linspace(0, 1, 5)
+>>> len(xs), xs[0], xs[1], xs[-1]
+(5, 0.0, 0.25, 1.0)
+>>> xs
+Linspace(0, 1, 5)
+>>> print(xs)
+[0.0, 0.25, 0.5, 0.75, 1.0]
+>>> xs[5]
+Traceback (most recent call last):
+    ...
+IndexError: index out of range
+>>> list(xs), sum(xs), 0.75 in xs
+([0.0, 0.25, 0.5, 0.75, 1.0], 2.5, True)
+>>> big = Linspace(0, 1, 10**12)
+>>> len(big), big[0], big[-1]
+(1000000000000, 0.0, 1.0)
+>>> print(Linspace(0, 100, 101))
+[0.0, 1.0, 2.0, ..., 98.0, 99.0, 100.0]
+>>> list(Linspace(5, 5, 1)), list(Linspace(0, 1, 0))
+([5.0], [])
+```
+
+1. The last element must be exactly `stop`. The natural formula `start + i * step`, with `step = (stop - start) / (num - 1)` computed in `__init__()`, gives `0.9999999999999999` for `Linspace(0, 1, 50)[-1]`, and `start + (stop - start) * i / (num - 1)` gives `2.5999999999999996` for `Linspace(-0.7, 2.6, 2)[-1]`. Check it and fix the problem.
+2. What do `xs[1.5]` and `xs['a']` do in your class? Make them raise `TypeError`.
+3. Why do `list(xs)`, `sum(xs)` and `in` work, although the class has no method for them? What happens with `list(xs)` if `__getitem__()` returns `None` instead of raising `IndexError`?
+4. Make slicing work: `xs[1:4]` should be `Linspace(0.25, 0.75, 3)`. *Hint*: the slice of an arithmetic progression is an arithmetic progression, and `range(len(self))[i]` turns a slice `i` into a `range` of the selected indices.
 
 :::
 
-::: {.callout-tip #exercise-10-9 title="Exercise 10.9"}
+::: {.callout-tip #exercise-10-7 title="Exercise 10.7"}
 
 A *singly linked list* keeps its elements in *nodes*: each node holds an element and a reference to the next node, or `None` in the last node. The list itself keeps a reference to the first node, the *head*.
 
 1. Design the public interface of a class `LinkedList` first. Write the class with docstrings and doctests of all the methods, whose bodies are just `pass`. The class should have at least the methods `__init__(iterable=())`, `push_front(value)`, `pop_front()`, `__len__()`, `__getitem__(i)`, `__contains__(value)`, `__eq__()` and `__repr__()`, returning e.g. `'LinkedList([1, 2, 3])'`. Which of them raise exceptions, and which?
 2. Implement the class. Write a non-public class `_Node` with the attributes `value` and `next`. `__len__()` should not traverse the list. In which order must `__init__()` push the elements of `iterable` to the front?
 3. How many steps do `push_front()`, `pop_front()`, `lst[i]` and `value in lst` take for a list `lst` of $n$ elements? What about `for x in lst`, if the class has no method `__iter__()`? Measure the time of `list(lst)` for $n$ = 1000, 2000 and 4000. (Lab 11 shows how to iterate over a linked list in $n$ steps.)
-4. Which of the classes `Stack` of Exercise 9.6 and `Queue` of Exercise 10.7 can be implemented with `LinkedList` so that all their operations take a constant number of steps, and what needs to be added for the other?
+4. Which of the classes `Stack` of Exercise 9.6 and `Queue` of Exercise 10.5 can be implemented with `LinkedList` so that all their operations take a constant number of steps, and what needs to be added for the other?
+
+:::
+
+## 6. Arithmetic operators
+
+The binary operators call the special methods `__add__()` (`+`), `__sub__()` (`-`), `__mul__()` (`*`), `__truediv__()` (`/`), `__floordiv__()` (`//`), `__mod__()` (`%`), `__pow__()` (`**`) and `__matmul__()` (`@`), and the unary ones `__neg__()` (`-x`), `__pos__()` (`+x`) and `__abs__()` (`abs(x)`). Let us add interval arithmetic to the class `Interval`: the sum of intervals is the set of all sums $a + b$ with $a \in [a_1, a_2]$ and $b \in [b_1, b_2]$, i.e. $[a_1 + b_1, a_2 + b_2]$; a number $c$ is treated as the interval $[c, c]$:
+
+```python
+class Interval:
+    ...
+
+    def __add__(self, other):
+        if isinstance(other, (int, float)):
+            other = Interval(other, other)
+        if not isinstance(other, Interval):
+            return NotImplemented
+        return Interval(self.lo + other.lo, self.hi + other.hi)
+
+    def __radd__(self, other):
+        return self + other    # addition of intervals is commutative
+
+    def __neg__(self):
+        return Interval(-self.hi, -self.lo)
+
+    def __sub__(self, other):
+        return self + (-other)
+
+    def __rsub__(self, other):
+        return -self + other
+```
+
+```python
+>>> x = Interval(1, 2)
+>>> x + Interval(10, 20), -x
+(Interval(11, 22), Interval(-2, -1))
+>>> x + 1, 1 + x, 1 - x
+(Interval(2, 3), Interval(2, 3), Interval(-1, 0))
+>>> sum([x, x, x])
+Interval(3, 6)
+>>> x - x
+Interval(-1, 1)
+>>> x + 'a'
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: unsupported operand type(s) for +: 'Interval' and 'str'
+```
+
+Python evaluates `x + y` as follows:
+
+1. If `type(x)` defines `__add__()`, call `x.__add__(y)`; return the result unless it is `NotImplemented`.
+2. Otherwise, if `type(y)` defines the *reflected* method `__radd__()`, call `y.__radd__(x)`; return the result unless it is `NotImplemented`.
+3. Otherwise, raise `TypeError`.
+
+In `1 + x`, the method `int.__add__()` does not know intervals and returns `NotImplemented`, so `x.__radd__(1)` is called. Without `__radd__()`, `sum()` would not work either, since it starts from `0` and computes `0 + x` first. Each binary operator has its reflected method: `__rsub__()`, `__rmul__()`, and so on. Note that `x - x` is not `Interval(0, 0)`: interval arithmetic does not know that both operands are the same number. This *dependency problem* makes interval bounds of complicated expressions much wider than necessary.
+
+The augmented assignment `x += y` calls `x.__iadd__(y)`, if the class defines it. Otherwise, it is `x = x + y`, which binds `x` to a new object. Lists define `__iadd__()`, which extends the list in place, like `extend()`; this is why `a += [1]` changes the list for all the names bound to it, and `a = a + [1]` does not.
+
+::: {.callout-tip #exercise-10-8 title="Exercise 10.8"}
+
+Write a class `Array` whose instances are one-dimensional arrays of numbers with element-wise arithmetic, as in NumPy. Keep the elements in a list. The class should have the methods:
+
+* `__init__(iterable)`, storing the elements of `iterable` in a new list,
+* `__repr__()` and `__str__()`, as in the example below; for more than 10 elements, only the first three, `...` and the last three are shown, as in Exercise 10.6,
+* `__len__()`, `__getitem__(i)` and `__setitem__(i, value)`,
+* `__eq__()`: arrays are equal if they have equal elements,
+* `__add__()`, `__sub__()` and `__mul__()`, element-wise; the other operand is an `Array` of the same length (otherwise `ValueError` is raised) or a number, which is combined with every element,
+* `__radd__()`, `__rsub__()`, `__rmul__()` and `__neg__()`,
+* `__matmul__()`: `a @ b` is the dot product $\sum_i a_i b_i$ of arrays of the same length.
+
+```python
+>>> a = Array(range(5))
+>>> a
+Array([0, 1, 2, 3, 4])
+>>> print(a)
+[0, 1, 2, 3, 4]
+>>> len(a), a[2]
+(5, 2)
+>>> a[2] = 10
+>>> a
+Array([0, 1, 10, 3, 4])
+>>> b = Array(range(5))
+>>> a == b, b == Array([0, 1, 2, 3, 4]), b == [0, 1, 2, 3, 4]
+(False, True, False)
+>>> a + b, a - b, a * b
+(Array([0, 2, 12, 6, 8]), Array([0, 0, 8, 0, 0]), Array([0, 1, 20, 9, 16]))
+>>> -a, 2 * b, b + 0.5, 1 - b
+(Array([0, -1, -10, -3, -4]), Array([0, 2, 4, 6, 8]), Array([0.5, 1.5, 2.5, 3.5, 4.5]), Array([1, 0, -1, -2, -3]))
+>>> a @ b
+46
+>>> a + Array([1, 2])
+Traceback (most recent call last):
+    ...
+ValueError: arrays of different lengths: 5 and 2
+>>> d = Array(range(200))
+>>> d
+Array([0, 1, 2, ..., 197, 198, 199])
+>>> print(d)
+[0, 1, 2, ..., 197, 198, 199]
+>>> sum(d * d) == d @ d == sum(k * k for k in range(200))
+True
+```
+
+1. Why must `__init__()` copy the elements into a new list, instead of storing `iterable` itself, even if it is a list?
+2. Which of the reflected methods can simply call the non-reflected one, as `__radd__()` of `Interval` does, and which cannot?
+3. How does `sum(d * d)` iterate over an `Array`? What is `sum([a, b])`, and which method of `Array` does `sum()` call first?
+4. In NumPy, `a == b` returns an array of `True` and `False`. Why is a plain `bool` more appropriate for a class like ours? *Hint*: `if a == b:`, `a in list_of_arrays`.
+5. Should `Array` be hashable?
+
+:::
+
+## 7. Callable objects
+
+A call `x(arg1, arg2)` of an object that is not a function calls `x.__call__(arg1, arg2)`. An instance of a class with `__call__()` can thus be used wherever a function is expected:
+
+```python
+class LinearFunction:
+    """The function x -> a*x + b."""
+
+    def __init__(self, a, b):
+        self.a = a
+        self.b = b
+
+    def __call__(self, x):
+        return self.a * x + self.b
+
+    def __repr__(self):
+        return f'LinearFunction({self.a!r}, {self.b!r})'
+
+    def __str__(self):
+        sign = '+' if self.b >= 0 else '-'
+        return f'{self.a}x {sign} {abs(self.b)}'
+```
+
+```python
+>>> f = LinearFunction(2, -1)
+>>> print(f)
+2x - 1
+>>> f(10), list(map(f, range(5)))
+(19, [-1, 1, 3, 5, 7])
+>>> callable(f), callable(Interval(1, 2))
+(True, False)
+```
+
+A callable object is an alternative to a closure (Lab 8): `make_linear(a, b)` returning `lambda x: a * x + b` computes the same values. The object, however, keeps its data in attributes that can be read, it can have other methods and a readable representation, and its class can define operations on such functions. Functions, classes and bound methods are callable too, and `callable(x)` tells whether `x` can be called.
+
+::: {.callout-tip #exercise-10-9 title="Exercise 10.9"}
+
+Generalize `LinearFunction` to a class `Polynomial`, whose instances represent polynomials $a_0 + a_1 x + \dots + a_n x^n$, initialized with the list of coefficients $[a_0, a_1, \ldots, a_n]$. Trailing zero coefficients are removed, so the list of the zero polynomial is empty. The class should have:
+
+* `__repr__()` and `__str__()`, as in the example below; the terms are written from the highest power, without zero terms and coefficients equal to 1,
+* `degree()`, returning the degree of the polynomial; by convention, the zero polynomial has degree $-1$ here,
+* `__call__(x)`, returning the value at `x`, computed with Horner's scheme: $a_0 + x(a_1 + x(a_2 + \dots + x(a_{n-1} + x a_n)\dots))$,
+* `__eq__()`, `__add__()`, `__sub__()`, `__mul__()` and `__neg__()`, with polynomials and numbers as the other operand, and the reflected methods,
+* `derivative()`, returning the derivative.
+
+```python
+>>> p = Polynomial([1, -2, 1])
+>>> p
+Polynomial([1, -2, 1])
+>>> print(p)
+x^2 - 2x + 1
+>>> p.degree(), Polynomial([0, 0]).degree(), Polynomial([0, 0])
+(2, -1, Polynomial([]))
+>>> p(3), [p(x) for x in range(4)]
+(4, [1, 0, 1, 4])
+>>> q = Polynomial([-1, 1])
+>>> print(q)
+x - 1
+>>> q * q == p, p - q * q == 0
+(True, True)
+>>> print(p + q)
+x^2 - x
+>>> print(-q * 2 + 1)
+-2x + 3
+>>> print(3 * q * q * q)
+3x^3 - 9x^2 + 9x - 3
+>>> print(p.derivative())
+2x - 2
+>>> print(Polynomial([]))
+0
+```
+
+1. Why does `sum([p, q, q])` work? Add `__mul__()` and `__rmul__()` to the class `Interval`: the product of intervals is the smallest interval that contains the four products of their ends. Check that `p(Interval(0, 1))` works without changing `Polynomial`. Which methods of `Interval` does it use? Compare the result with the set of values of $p$ on $[0, 1]$.
+2. What is `p(q)`, if `q` is a `Polynomial`? Check that `p(Polynomial([1, 1]))` is the polynomial $x^2$, and explain.
+3. If NumPy is installed, compare `Polynomial` with `numpy.polynomial.Polynomial`.
 
 :::
 
@@ -655,7 +655,7 @@ Write a class `Mod` whose instances represent the residue classes of integers mo
 * `__eq__()`, comparing with a `Mod` of the same modulus or with an `int`: `Mod(3, 7) == 10` is `True`.
 
 1. Check Fermat's little theorem, $a^{p-1} = 1$ in $\mathbb{Z}_p$ for $a \neq 0$, for $p = 101$. For which $a \in \{1, \ldots, 560\}$ is $a^{560} = 1$ in $\mathbb{Z}_{561}$? Factor 561.
-2. Without changing the class `Polynomial` of Exercise 10.6, evaluate $x^2 + 1$ at all the elements of $\mathbb{Z}_p$ for the primes $p < 50$. For which $p$ does it have a root? Formulate a conjecture.
+2. Without changing the class `Polynomial` of Exercise 10.9, evaluate $x^2 + 1$ at all the elements of $\mathbb{Z}_p$ for the primes $p < 50$. For which $p$ does it have a root? Formulate a conjecture.
 3. `Mod(3, 7) == 3` and `Mod(3, 7) == 10`, but `3 != 10`. Which properties of equality are lost? Can `__hash__()` be defined so that equal objects have equal hashes? What would a dictionary with the keys `3`, `10` and `Mod(3, 7)` contain if you tried? Decide whether `Mod` should be hashable, or whether it should compare equal to integers at all; what would `p(x) == 0` require in item 2 then?
 
 :::
