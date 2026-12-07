@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Tomasz Rodak">
+
+<title>Lab 10: Special methods – Introduction to Python for Data Science</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-cec3fa0c02eace5643b7c7d4552d2e15.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./lab_01.html">Labs</a></li><li class="breadcrumb-item"><a href="./lab_10.html">Lab 10: Special methods</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Introduction to Python for Data Science</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction to Python for Data Science</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Labs</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lab_01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 1: Basic types</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lab_02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 2: Control flow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lab_03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 3: Loops and strings</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lab_04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 4: Files and dictionaries</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lab_05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 5: Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lab_06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 6: Exceptions and testing</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lab_07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 7: Higher-order functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lab_08.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 8: Custom higher-order functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lab_09.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lab 9: Classes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lab_10.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Lab 10: Special methods</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#special-methods" id="toc-special-methods" class="nav-link active" data-scroll-target="#special-methods">1. Special methods</a></li>
+  <li><a href="#string-representation" id="toc-string-representation" class="nav-link" data-scroll-target="#string-representation">2. String representation</a></li>
+  <li><a href="#comparisons-and-hashing" id="toc-comparisons-and-hashing" class="nav-link" data-scroll-target="#comparisons-and-hashing">3. Comparisons and hashing</a></li>
+  <li><a href="#non-public-names-and-properties" id="toc-non-public-names-and-properties" class="nav-link" data-scroll-target="#non-public-names-and-properties">4. Non-public names and properties</a></li>
+  <li><a href="#containers" id="toc-containers" class="nav-link" data-scroll-target="#containers">5. Containers</a></li>
+  <li><a href="#arithmetic-operators" id="toc-arithmetic-operators" class="nav-link" data-scroll-target="#arithmetic-operators">6. Arithmetic operators</a></li>
+  <li><a href="#callable-objects" id="toc-callable-objects" class="nav-link" data-scroll-target="#callable-objects">7. Callable objects</a></li>
+  <li><a href="#challenge-optional" id="toc-challenge-optional" class="nav-link" data-scroll-target="#challenge-optional">8. Challenge (optional)</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./lab_01.html">Labs</a></li><li class="breadcrumb-item"><a href="./lab_10.html">Lab 10: Special methods</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Lab 10: Special methods</h1>
+<p class="subtitle lead">Introduction to Python for Data Science</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Tomasz Rodak </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="special-methods" class="level2">
+<h2 class="anchored" data-anchor-id="special-methods">1. Special methods</h2>
+<p>In Lab 9 you met <code>__init__()</code>, a method that Python calls by itself when an instance is created, and in Lab 6 the methods <code>__enter__()</code> and <code>__exit__()</code> of a context manager, called by the <code>with</code> statement. Such methods, whose names start and end with two underscores, are called <em>special methods</em>, <em>magic methods</em> or <em>dunder methods</em> (from “double underscore”). From the Python <a href="https://docs.python.org/3/reference/datamodel.html#special-method-names">documentation</a>:</p>
+<blockquote class="blockquote">
+<p>A class can implement certain operations that are invoked by special syntax (such as arithmetic operations or subscripting and slicing) by defining methods with special names. This is Python’s approach to <strong>operator overloading</strong>, allowing classes to define their own behavior with respect to language operators. For instance, if a class defines a method named <code>__getitem__()</code>, and <code>x</code> is an instance of this class, then <code>x[i]</code> is roughly equivalent to <code>type(x).__getitem__(x, i)</code>. Except where mentioned, attempts to execute an operation raise an exception when no appropriate method is defined (typically <code>AttributeError</code> or <code>TypeError</code>).</p>
+</blockquote>
+<p>Compare <code>type(x).__getitem__(x, i)</code> with Lab 9: <code>x.method()</code> is <code>type(x).method(x)</code>. The special method is looked up in the class, not in the instance. The table lists the special methods of this lab, together with those of Labs 6 and 11:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Code</th>
+<th>Special method</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>repr(x)</code>, <code>str(x)</code>, <code>print(x)</code></td>
+<td><code>__repr__()</code>, <code>__str__()</code></td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td><code>x == y</code>, <code>x &lt; y</code>, …</td>
+<td><code>__eq__()</code>, <code>__lt__()</code>, …</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><code>hash(x)</code></td>
+<td><code>__hash__()</code></td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td><code>len(x)</code>, <code>x[i]</code>, <code>x[i] = v</code>, <code>v in x</code></td>
+<td><code>__len__()</code>, <code>__getitem__()</code>, <code>__setitem__()</code>, <code>__contains__()</code></td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td><code>bool(x)</code>, <code>if x:</code></td>
+<td><code>__bool__()</code></td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td><code>x + y</code>, <code>x * y</code>, <code>-x</code>, …</td>
+<td><code>__add__()</code>, <code>__mul__()</code>, <code>__neg__()</code>, …</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td><code>x(arg1, arg2)</code></td>
+<td><code>__call__()</code></td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td><code>with x:</code></td>
+<td><code>__enter__()</code>, <code>__exit__()</code></td>
+<td>Lab 6</td>
+</tr>
+<tr class="odd">
+<td><code>for v in x:</code>, <code>next(x)</code></td>
+<td><code>__iter__()</code>, <code>__next__()</code></td>
+<td>Lab 11</td>
+</tr>
+</tbody>
+</table>
+<p>Special methods are written so that Python can call them. Your code should use the operation instead: write <code>len(x)</code>, not <code>x.__len__()</code>. For a complete list, see the <a href="https://docs.python.org/3/reference/datamodel.html#special-method-names">data model</a> in the documentation or Appendix B of <a href="https://diveintopython3.net/special-method-names.html">Dive Into Python 3</a>.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Special methods in C++ and Java">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Special methods in C++ and Java
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>In C++, the counterparts are overloaded operators: <code>__add__()</code> corresponds to <code>operator+</code>, <code>__getitem__()</code> to <code>operator[]</code>, <code>__call__()</code> to <code>operator()</code>, and <code>__str__()</code> to an overloaded <code>operator&lt;&lt;</code> for streams.</li>
+<li>Java has no operator overloading, but some methods of <code>Object</code> play the same roles: <code>toString()</code> corresponds to <code>__str__()</code>, <code>equals()</code> to <code>__eq__()</code>, <code>hashCode()</code> to <code>__hash__()</code>, and <code>compareTo()</code> of <code>Comparable</code> to <code>__lt__()</code>. The rule that equal objects must have equal hash codes is the same in both languages (Section 3).</li>
+</ul>
+</div>
+</div>
+<p>The examples in the exercises are sessions of the interactive interpreter, so they are ready-made doctests. Copy them into the docstring of your class, run them with <code>doctest</code> (Lab 5) as you write the class, and add examples of your own for the cases they miss.</p>
+</section>
+<section id="string-representation" class="level2">
+<h2 class="anchored" data-anchor-id="string-representation">2. String representation</h2>
+<p>Every object has two string representations. The <em>official</em> one is returned by <code>repr(x)</code> and is meant for the programmer: it should be unambiguous and, if possible, look like a Python expression that recreates the object. The <em>informal</em> one is returned by <code>str(x)</code> and is meant for the user of a program. The module <code>datetime</code> of the standard library shows the difference:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="im">from</span> datetime <span class="im">import</span> datetime, timedelta</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> d <span class="op">=</span> datetime(<span class="dv">2026</span>, <span class="dv">12</span>, <span class="dv">7</span>, <span class="dv">10</span>, <span class="dv">30</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> d</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>datetime.datetime(<span class="dv">2026</span>, <span class="dv">12</span>, <span class="dv">7</span>, <span class="dv">10</span>, <span class="dv">30</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(d)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dv">2026</span><span class="op">-</span><span class="dv">12</span><span class="op">-</span><span class="dv">0</span><span class="er">7</span> <span class="dv">10</span>:<span class="dv">30</span>:<span class="dv">00</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> week <span class="op">=</span> timedelta(days<span class="op">=</span><span class="dv">7</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(d <span class="op">+</span> week, week)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dv">2026</span><span class="op">-</span><span class="dv">12</span><span class="op">-</span><span class="dv">14</span> <span class="dv">10</span>:<span class="dv">30</span>:<span class="dv">00</span> <span class="dv">7</span> days, <span class="dv">0</span>:<span class="dv">00</span>:<span class="dv">00</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> [d, week]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>[datetime.datetime(<span class="dv">2026</span>, <span class="dv">12</span>, <span class="dv">7</span>, <span class="dv">10</span>, <span class="dv">30</span>), datetime.timedelta(days<span class="op">=</span><span class="dv">7</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The interactive interpreter shows <code>repr(x)</code>, while <code>print()</code>, <code>str()</code> and f-strings use <code>str(x)</code>. A list, a tuple or a dictionary converted to a string shows the <code>repr()</code> of its elements, both for <code>repr()</code> and <code>str()</code>. For strings, the difference is visible at once: <code>str('7')</code> is <code>7</code>, but <code>repr('7')</code> is <code>'7'</code>, in quotes, so that <code>print(['7', 7])</code> shows <code>['7', 7]</code> and not <code>[7, 7]</code>.</p>
+<p>The two representations are computed by the special methods <code>__repr__()</code> and <code>__str__()</code>. Both take only <code>self</code> and must return a string. If a class does not define them, they are inherited from the class <code>object</code>, whose <code>__repr__()</code> gives the uninformative <code>&lt;__main__.MyClass object at 0x7f3c5c2d3b50&gt;</code> of Lab 9, and whose <code>__str__()</code> calls <code>__repr__()</code>. Hence, the method to define first is <code>__repr__()</code>; <code>__str__()</code> is needed only when the informal representation should differ from it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Interval:</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""A closed interval [lo, hi] of real numbers."""</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, lo, hi):</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> lo <span class="op">&gt;</span> hi:</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">'lo must not be greater than hi'</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.lo <span class="op">=</span> lo</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.hi <span class="op">=</span> hi</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__repr__</span>(<span class="va">self</span>):</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ss">f'Interval(</span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>lo<span class="sc">!r}</span><span class="ss">, </span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>hi<span class="sc">!r}</span><span class="ss">)'</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__str__</span>(<span class="va">self</span>):</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ss">f'[</span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>lo<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>hi<span class="sc">}</span><span class="ss">]'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> x <span class="op">=</span> Interval(<span class="dv">1</span>, <span class="fl">2.5</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> x</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>Interval(<span class="dv">1</span>, <span class="fl">2.5</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(x)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>[<span class="dv">1</span>, <span class="fl">2.5</span>]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>([x])</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>[Interval(<span class="dv">1</span>, <span class="fl">2.5</span>)]</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="ss">f'</span><span class="sc">{</span>x<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>x<span class="sc">!r}</span><span class="ss">'</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co">'[1, 2.5] Interval(1, 2.5)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The conversion <code>!r</code> in an f-string uses <code>repr()</code> instead of <code>str()</code>. In <code>__repr__()</code> it makes <code>Interval('a', 'b')</code> (which the class does not prevent) look like what it is, rather than like <code>Interval(a, b)</code>. If no expression can recreate the object, its <code>repr()</code> is by convention enclosed in angle brackets, as for <code>object</code> above, or for a file: <code>&lt;_io.TextIOWrapper name='example.txt' mode='r' encoding='utf-8'&gt;</code>.</p>
+<div id="exercise-10-1" class="callout callout-style-default callout-tip callout-titled" title="Exercise 10.1">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 10.1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Add the methods <code>__repr__()</code> and <code>__str__()</code> to the class <code>Point</code> of Exercise 9.2:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> p <span class="op">=</span> Point(<span class="dv">3</span>, <span class="dv">4</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> p</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>Point(<span class="dv">3</span>, <span class="dv">4</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(p)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>(<span class="dv">3</span>, <span class="dv">4</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> [p, Point(<span class="fl">0.5</span>, <span class="op">-</span><span class="dv">1</span>)]</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>[Point(<span class="dv">3</span>, <span class="dv">4</span>), Point(<span class="fl">0.5</span>, <span class="op">-</span><span class="dv">1</span>)]</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="ss">f'</span><span class="sc">{</span>p<span class="sc">}</span><span class="ss"> is </span><span class="sc">{</span>p<span class="sc">!r}</span><span class="ss">'</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">'(3, 4) is Point(3, 4)'</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">eval</span>(<span class="bu">repr</span>(p)).distance(p)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fl">0.0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The built-in function <code>eval(s)</code> evaluates the string <code>s</code> as a Python expression; use it only on strings you trust.</p>
+<ol type="1">
+<li>What do <code>p</code> and <code>print([p])</code> show if the class defines only <code>__str__()</code>? And if it defines only <code>__repr__()</code>?</li>
+<li>Use <code>type(self).__name__</code> (Lab 9) instead of the name <code>Point</code> in <code>__repr__()</code>. Why is it better? <em>Hint</em>: consider a subclass of <code>Point</code>.</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="comparisons-and-hashing" class="level2">
+<h2 class="anchored" data-anchor-id="comparisons-and-hashing">3. Comparisons and hashing</h2>
+<p>The operator <code>==</code> calls the method <code>__eq__()</code>. The one inherited from <code>object</code> compares identity, so <code>x == y</code> is the same as <code>x is y</code>, which explains the result of <code>p1 == p2</code> in Exercise 9.2. A class whose instances should be compared by value defines its own <code>__eq__()</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Interval:</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    ...</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__eq__</span>(<span class="va">self</span>, other):</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> <span class="bu">isinstance</span>(other, Interval):</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">NotImplemented</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.lo <span class="op">==</span> other.lo <span class="kw">and</span> <span class="va">self</span>.hi <span class="op">==</span> other.hi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>NotImplemented</code> is a special value (not to be confused with the exception <code>NotImplementedError</code> of Lab 9) by which the method says that it cannot compare <code>self</code> with <code>other</code>. Python then tries the reflected comparison <code>other.__eq__(self)</code>, and if that also returns <code>NotImplemented</code>, falls back to <code>is</code>. So <code>Interval(1, 2) == (1, 2)</code> is <code>False</code>, and not an <code>AttributeError</code> raised by <code>other.lo</code>. The operator <code>!=</code> calls <code>__ne__()</code>, which by default negates the result of <code>__eq__()</code>, so it need not be defined.</p>
+<p>The operators <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code> call <code>__lt__()</code>, <code>__le__()</code>, <code>__gt__()</code> and <code>__ge__()</code>. With no suitable method, they raise <code>TypeError</code>, as for <code>Point(1, 2) &lt; Point(3, 4)</code>. <code>sorted()</code>, <code>list.sort()</code>, <code>min()</code> and <code>max()</code> use only <code>&lt;</code>, so for them it is enough to define <code>__lt__()</code>. Then <code>x &gt; y</code> works as well, since Python tries <code>y &lt; x</code> when <code>x &gt; y</code> is not defined, but <code>&lt;=</code> and <code>&gt;=</code> need their own methods.</p>
+<p>The function <code>hash()</code> calls the method <code>__hash__()</code>, which returns an integer. Recall from Lab 4 that dictionary keys must be hashable: a dictionary finds a key by its hash first, and only then compares it with <code>==</code>. This works only if <strong>objects that compare equal have equal hashes</strong>. The <code>__hash__()</code> inherited from <code>object</code> is based on identity, so it agrees with the <code>__eq__()</code> of <code>object</code>. When a class defines <code>__eq__()</code>, Python sets its <code>__hash__</code> to <code>None</code>, which makes the instances unhashable:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">hash</span>(Interval(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  File <span class="st">"&lt;stdin&gt;"</span>, line <span class="dv">1</span>, <span class="kw">in</span> <span class="op">&lt;</span>module<span class="op">&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="pp">TypeError</span>: unhashable <span class="bu">type</span>: <span class="st">'Interval'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If instances should be used as dictionary keys, define <code>__hash__()</code> from the attributes that <code>__eq__()</code> compares, usually by hashing a tuple of them:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__hash__</span>(<span class="va">self</span>):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">hash</span>((<span class="va">self</span>.lo, <span class="va">self</span>.hi))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Do this only for objects that are not changed after creation. Lists and dictionaries are unhashable for that reason: if a key changed, its hash would no longer match the place where the dictionary keeps it. Here, the interval is not meant to be changed: there is no method that changes <code>lo</code> or <code>hi</code>. The next section shows how to make the attributes read-only.</p>
+<div id="exercise-10-2" class="callout callout-style-default callout-tip callout-titled" title="Exercise 10.2">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 10.2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Add the method <code>__eq__()</code> to the class <code>Point</code> of Exercise 10.1, so that points with equal coordinates are equal:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> Point(<span class="dv">3</span>, <span class="dv">4</span>) <span class="op">==</span> Point(<span class="dv">3</span>, <span class="dv">4</span>), Point(<span class="dv">3</span>, <span class="dv">4</span>) <span class="op">!=</span> Point(<span class="dv">3</span>, <span class="dv">4</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>(<span class="va">True</span>, <span class="va">False</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> Point(<span class="dv">3</span>, <span class="dv">4</span>) <span class="op">==</span> Point(<span class="dv">4</span>, <span class="dv">3</span>), Point(<span class="dv">0</span>, <span class="dv">0</span>) <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>(<span class="va">False</span>, <span class="va">False</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> p <span class="op">=</span> Point()</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> p.move(<span class="dv">3</span>, <span class="dv">4</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> p <span class="op">==</span> Point(<span class="dv">3</span>, <span class="dv">4</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="va">True</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> Point(<span class="dv">1</span>, <span class="dv">2</span>) <span class="kw">in</span> [Point(<span class="dv">0</span>, <span class="dv">0</span>), Point(<span class="dv">1</span>, <span class="dv">2</span>)]</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="va">True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="1">
+<li>Why does <code>in</code> work for a list of points, but <code>{Point(1, 2): 'A'}</code> raises <code>TypeError</code>?</li>
+<li>Suppose you add <code>__hash__()</code> returning <code>hash((self.x, self.y))</code>. Let <code>p = Point(1, 2)</code> and <code>d = {p: 'A'}</code>, and call <code>p.move(1, 1)</code>. Which of <code>p in d</code>, <code>Point(2, 3) in d</code> and <code>Point(1, 2) in d</code> are <code>True</code>? Explain, and decide whether <code>Point</code> should be hashable.</li>
+<li>Is <code>Point(0.1 + 0.2, 0) == Point(0.3, 0)</code>? Would it be a good idea to compare the coordinates with <code>math.isclose()</code> in <code>__eq__()</code>? <em>Hint</em>: is “close to” transitive? What would <code>__hash__()</code> have to do?</li>
+</ol>
+</div>
+</div>
+<div id="exercise-10-3" class="callout callout-style-default callout-tip callout-titled" title="Exercise 10.3">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 10.3
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Version numbers such as <code>3.10.2</code> are compared component by component, as integers: <code>3.9</code> &lt; <code>3.10</code>, although <code>'3.9' &gt; '3.10'</code> as strings. Write a class <code>Version</code>, initialized with such a string, with the methods <code>__repr__()</code>, <code>__str__()</code>, <code>__eq__()</code>, <code>__lt__()</code> and <code>__hash__()</code>. Trailing zeros do not matter: <code>2</code>, <code>2.0</code> and <code>2.0.0</code> are equal versions.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> v <span class="op">=</span> Version(<span class="st">'3.10.2'</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> v</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>Version(<span class="st">'3.10.2'</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(v)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fl">3.10.2</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> Version(<span class="st">'3.10'</span>) <span class="op">&gt;</span> Version(<span class="st">'3.9'</span>), Version(<span class="st">'3.10'</span>) <span class="op">&lt;</span> Version(<span class="st">'3.10.0'</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>(<span class="va">True</span>, <span class="va">False</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> Version(<span class="st">'2'</span>) <span class="op">==</span> Version(<span class="st">'2.0.0'</span>), <span class="bu">hash</span>(Version(<span class="st">'2'</span>)) <span class="op">==</span> <span class="bu">hash</span>(Version(<span class="st">'2.0.0'</span>))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>(<span class="va">True</span>, <span class="va">True</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> released <span class="op">=</span> {Version(<span class="st">'3.9'</span>): <span class="dv">2020</span>, Version(<span class="st">'3.10'</span>): <span class="dv">2021</span>}</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> released[Version(<span class="st">'3.10.0'</span>)]</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="dv">2021</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">sorted</span>(<span class="bu">map</span>(Version, [<span class="st">'1.10'</span>, <span class="st">'1.9'</span>, <span class="st">'2'</span>, <span class="st">'1.9.1'</span>, <span class="st">'1.2.3'</span>]))</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>[Version(<span class="st">'1.2.3'</span>), Version(<span class="st">'1.9'</span>), Version(<span class="st">'1.9.1'</span>), Version(<span class="st">'1.10'</span>), Version(<span class="st">'2'</span>)]</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">max</span>(Version(<span class="st">'1.10'</span>), Version(<span class="st">'1.9'</span>))</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>Version(<span class="st">'1.10'</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> Version(<span class="st">'1.0'</span>) <span class="op">&lt;</span> <span class="st">'2.0'</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    ...</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="pp">TypeError</span>: <span class="st">'&lt;'</span> <span class="kw">not</span> supported between instances of <span class="st">'Version'</span> <span class="kw">and</span> <span class="st">'str'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="1">
+<li>Keep the components as a tuple of integers. Which tuple should <code>__eq__()</code>, <code>__lt__()</code> and <code>__hash__()</code> compare and hash, so that <code>Version('2') == Version('2.0')</code> and the hashes agree?</li>
+<li>Why do <code>sorted()</code>, <code>max()</code> and <code>&gt;</code> work, although you defined only <code>__lt__()</code>? What does <code>Version('1') &lt;= Version('2')</code> do?</li>
+<li>In Lab 7 you sorted such strings with a key function, e.g.&nbsp;<code>sorted(strings, key=lambda s: tuple(map(int, s.split('.'))))</code>. When is a class better than a key function?</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="non-public-names-and-properties" class="level2">
+<h2 class="anchored" data-anchor-id="non-public-names-and-properties">4. Non-public names and properties</h2>
+<p>In Lab 9 you saw that nothing prevents the user of a class from changing its attributes, e.g.&nbsp;<code>a1.balance = 10**6</code> for a <code>BankAccount</code>. Python has no <code>private</code> attributes, as C++ and Java have. Instead, there is a convention: a name that starts with an underscore, such as <code>_data</code>, is <em>non-public</em>. It is a detail of the implementation, which may change without notice, and code outside the class should not use it. The convention also applies to functions, classes and module-level names: <code>_helper()</code> is a function of a module that is not meant to be imported from it.</p>
+<p>A non-public attribute can be exposed for reading with a <em>property</em>. The decorator <code>@property</code> (Lab 8) turns a method without arguments into an attribute whose value is computed by that method:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Interval:</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, lo, hi):</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> lo <span class="op">&gt;</span> hi:</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">'lo must not be greater than hi'</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>._lo <span class="op">=</span> lo</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>._hi <span class="op">=</span> hi</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">@property</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> lo(<span class="va">self</span>):</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>._lo</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">@property</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> hi(<span class="va">self</span>):</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>._hi</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">@property</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> width(<span class="va">self</span>):</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>._hi <span class="op">-</span> <span class="va">self</span>._lo</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> x <span class="op">=</span> Interval(<span class="dv">1</span>, <span class="fl">2.5</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> x.lo, x.hi, x.width</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>(<span class="dv">1</span>, <span class="fl">2.5</span>, <span class="fl">1.5</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> x.lo <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  File <span class="st">"&lt;stdin&gt;"</span>, line <span class="dv">1</span>, <span class="kw">in</span> <span class="op">&lt;</span>module<span class="op">&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="pp">AttributeError</span>: <span class="bu">property</span> <span class="st">'lo'</span> of <span class="st">'Interval'</span> <span class="bu">object</span> has no setter</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>(Before Python 3.11, the message is <code>can't set attribute 'lo'</code>.) The other methods of <code>Interval</code> work unchanged, since <code>self.lo</code> now reads the property. Note that <code>x.width</code> is written without round brackets, like an attribute, and it is always up to date. Compare it with the question about <code>area</code> in Exercise 9.1.</p>
+<p>A non-public attribute with a read-only property replaces a private field with a getter of C++ or Java: the value is read as <code>x.lo</code>, not as <code>x.get_lo()</code>, and it cannot be assigned from outside. Attributes that may be assigned freely stay plain attributes, without getters and setters, as Lab 9 said.</p>
+<div id="exercise-10-4" class="callout callout-style-default callout-tip callout-titled" title="Exercise 10.4">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 10.4
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Improve the classes <code>BankAccount</code> and <code>SavingsAccount</code> of Exercises 9.3 and 9.7.</p>
+<ol type="1">
+<li>Store the balance in a non-public attribute <code>_balance</code>, and make <code>balance</code> and <code>number</code> read-only properties. Add <code>__repr__()</code>, returning e.g.&nbsp;<code>"BankAccount('1234567890', 1000)"</code>. Which question of Exercise 9.3 does it answer?</li>
+<li>Does <code>add_interest()</code> of <code>SavingsAccount</code> still work? Correct it: should it use <code>_balance</code> or <code>deposit()</code>?</li>
+<li>Run the tests of Exercise 9.7. Are new tests needed?</li>
+<li>Is the balance now protected? What can a user still do, and why is it considered their own fault?</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="containers" class="level2">
+<h2 class="anchored" data-anchor-id="containers">5. Containers</h2>
+<p>The built-in function <code>len(x)</code> calls <code>x.__len__()</code>, which must return a non-negative integer. Indexing <code>x[i]</code> calls <code>x.__getitem__(i)</code>, the assignment <code>x[i] = v</code> calls <code>x.__setitem__(i, v)</code>, and <code>del x[i]</code> calls <code>x.__delitem__(i)</code>. A class with <code>__len__()</code> and <code>__getitem__()</code> behaves like a sequence. Its elements need not be stored anywhere; they can be computed when requested:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Squares:</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The squares 0, 1, 4, ..., (n - 1)**2, computed on demand."""</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, n):</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.n <span class="op">=</span> n</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__repr__</span>(<span class="va">self</span>):</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ss">f'Squares(</span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>n<span class="sc">!r}</span><span class="ss">)'</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__len__</span>(<span class="va">self</span>):</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.n</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__getitem__</span>(<span class="va">self</span>, i):</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> i <span class="op">&lt;</span> <span class="dv">0</span>:            <span class="co"># negative indices count from the end, as for lists</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>            i <span class="op">+=</span> <span class="va">self</span>.n</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> <span class="dv">0</span> <span class="op">&lt;=</span> i <span class="op">&lt;</span> <span class="va">self</span>.n:</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">IndexError</span>(<span class="st">'index out of range'</span>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> i <span class="op">*</span> i</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> s <span class="op">=</span> Squares(<span class="dv">10</span><span class="op">**</span><span class="dv">12</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">len</span>(s), s[<span class="dv">3</span>], s[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>(<span class="dv">1000000000000</span>, <span class="dv">9</span>, <span class="dv">999999999998000000000001</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">list</span>(Squares(<span class="dv">5</span>))</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">4</span>, <span class="dv">9</span>, <span class="dv">16</span>]</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">sum</span>(Squares(<span class="dv">101</span>)), <span class="dv">49</span> <span class="kw">in</span> Squares(<span class="dv">10</span>), <span class="dv">50</span> <span class="kw">in</span> Squares(<span class="dv">10</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>(<span class="dv">338350</span>, <span class="va">True</span>, <span class="va">False</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="cf">for</span> x <span class="kw">in</span> Squares(<span class="dv">3</span>):</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>...     <span class="bu">print</span>(x)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="dv">0</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="dv">4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>Squares(10**12)</code> takes almost no memory, just like <code>range(10**12)</code>, which is a sequence of the same kind. Note that the class defines no method for <code>for</code> loops, <code>list()</code>, <code>sum()</code> or <code>in</code>. If a class has no method <code>__iter__()</code> (Lab 11), Python iterates over it by calling <code>__getitem__()</code> with the indices 0, 1, 2, …, until it raises <code>IndexError</code>. That is why <code>__getitem__()</code> must raise exactly <code>IndexError</code> for an index out of range. The operator <code>in</code> calls <code>__contains__()</code>, if the class defines it; otherwise it searches through the elements, here one by one. For <code>Squares(10**12)</code>, <code>50 in s</code> would compute <span class="math inline">\(10^{12}\)</span> squares; a method <code>__contains__()</code> can answer at once with <code>math.isqrt()</code>.</p>
+<p>In a condition, an object is converted to a <code>bool</code> by <code>__bool__()</code>. Without that method, <code>__len__()</code> is used: an empty container is false, as for the built-in ones (Lab 1). Without both, the object is true.</p>
+<div id="exercise-10-5" class="callout callout-style-default callout-tip callout-titled" title="Exercise 10.5">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 10.5
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A <em>queue</em> is a collection in which elements are added at one end, the back, and removed at the other, the front: the first element added is the first removed (FIFO, first in, first out). A queue of bounded capacity can be kept in a list of fixed length used as a <em>ring buffer</em>. Write a class <code>Queue</code> in a module <code>ring_queue.py</code> (not <code>queue.py</code>, which is the name of a module of the standard library), with the non-public attributes:</p>
+<ul>
+<li><code>_data</code>, a list of length <code>capacity</code>, initially of <code>None</code> values,</li>
+<li><code>_front</code>, the index of the front element in <code>_data</code>, initially 0,</li>
+<li><code>_size</code>, the number of elements in the queue, initially 0,</li>
+</ul>
+<p>and the methods:</p>
+<ul>
+<li><code>__init__(capacity, items=())</code>, creating a queue of the given capacity and adding the elements of <code>items</code> to it; a capacity smaller than 1 raises <code>ValueError</code>,</li>
+<li><code>enqueue(item)</code>, putting <code>item</code> at the index <code>(_front + _size) % capacity</code> of <code>_data</code>, or raising <code>IndexError</code> with the message <code>queue is full</code>,</li>
+<li><code>dequeue()</code>, removing the front element (its place in <code>_data</code> is set to <code>None</code>) and returning it, or raising <code>IndexError</code> with the message <code>queue is empty</code>,</li>
+<li><code>first()</code>, returning the front element without removing it, or raising <code>IndexError</code> as above,</li>
+<li><code>__len__()</code>,</li>
+<li><code>__repr__()</code>, returning e.g.&nbsp;<code>'Queue(3, [20, 30])'</code>, with the elements from the front to the back,</li>
+<li>a property <code>capacity</code>, which cannot be assigned.</li>
+</ul>
+<p>The examples look at the non-public attributes in order to check the ring buffer; code that uses the queue must not do it.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q <span class="op">=</span> Queue(<span class="dv">3</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q, <span class="bu">len</span>(q), <span class="bu">bool</span>(q)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>(Queue(<span class="dv">3</span>, []), <span class="dv">0</span>, <span class="va">False</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q._data</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>[<span class="va">None</span>, <span class="va">None</span>, <span class="va">None</span>]</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q.first()</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    ...</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="pp">IndexError</span>: queue <span class="kw">is</span> empty</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q.enqueue(<span class="dv">10</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q.enqueue(<span class="dv">20</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q._data, q.first()</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>([<span class="dv">10</span>, <span class="dv">20</span>, <span class="va">None</span>], <span class="dv">10</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q.dequeue()</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="dv">10</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q._data, q._front</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>([<span class="va">None</span>, <span class="dv">20</span>, <span class="va">None</span>], <span class="dv">1</span>)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q.enqueue(<span class="dv">30</span>)</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q.enqueue(<span class="dv">40</span>)</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q._data, q._front, <span class="bu">len</span>(q)</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>([<span class="dv">40</span>, <span class="dv">20</span>, <span class="dv">30</span>], <span class="dv">1</span>, <span class="dv">3</span>)</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>Queue(<span class="dv">3</span>, [<span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>])</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q.enqueue(<span class="dv">50</span>)</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    ...</span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a><span class="pp">IndexError</span>: queue <span class="kw">is</span> full</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q.dequeue(), q.dequeue(), q._data</span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>(<span class="dv">20</span>, <span class="dv">30</span>, [<span class="dv">40</span>, <span class="va">None</span>, <span class="va">None</span>])</span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q.capacity, <span class="bu">len</span>(q), <span class="bu">bool</span>(q)</span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>(<span class="dv">3</span>, <span class="dv">1</span>, <span class="va">True</span>)</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">eval</span>(<span class="bu">repr</span>(q))</span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>Queue(<span class="dv">3</span>, [<span class="dv">40</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><a href="https://github.com/rodakt/ItP/blob/2026-27/tests/lab_10/test_ring_queue.py">Here</a> you can find <code>unittest</code> tests of the class (Lab 6). Save them as <code>test_ring_queue.py</code> in the directory of your <code>ring_queue.py</code> and run them.</p>
+<ol type="1">
+<li>Why does <code>bool(q)</code> work without a method <code>__bool__()</code>? Why do <code>len(q)</code> and <code>if q:</code> make the methods <code>size()</code> and <code>is_empty()</code> of the class <code>Stack</code> of Exercise 9.6 unnecessary?</li>
+<li>Why are <code>dequeue()</code> and <code>enqueue()</code> fast for any capacity, unlike <code>list.pop(0)</code>, which you timed in Exercise 9.6?</li>
+<li>Why does <code>dequeue()</code> set the place of the removed element to <code>None</code>, although the element would be overwritten later anyway? <em>Hint</em>: what if the element is a big list, no longer used anywhere else?</li>
+<li>Which invariants of the queue could a user of the class break by assigning to <code>_size</code> or <code>_front</code>?</li>
+<li>The standard library has a double-ended queue, <code>collections.deque</code>. How does <code>deque(maxlen=3)</code> behave when an element is appended to a full queue?</li>
+</ol>
+</div>
+</div>
+<div id="exercise-10-6" class="callout callout-style-default callout-tip callout-titled" title="Exercise 10.6">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 10.6
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>numpy.linspace(start, stop, num)</code> returns <code>num</code> evenly spaced numbers from <code>start</code> to <code>stop</code>, both included. Write a class <code>Linspace</code> that represents such a sequence, without storing it, with the methods:</p>
+<ul>
+<li><code>__init__(start, stop, num=50)</code>; <code>num</code> must be a non-negative integer, otherwise <code>ValueError</code> is raised,</li>
+<li><code>__len__()</code>,</li>
+<li><code>__getitem__(i)</code>, returning the element with index <code>i</code> as a <code>float</code>, computed when requested; negative indices count from the end, and indices out of range raise <code>IndexError</code>,</li>
+<li><code>__repr__()</code>, returning e.g.&nbsp;<code>'Linspace(0, 1, 5)'</code>,</li>
+<li><code>__str__()</code>, returning the elements in square brackets, as for lists; if there are more than 10 of them, only the first three, <code>...</code> and the last three.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> xs <span class="op">=</span> Linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">5</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">len</span>(xs), xs[<span class="dv">0</span>], xs[<span class="dv">1</span>], xs[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>(<span class="dv">5</span>, <span class="fl">0.0</span>, <span class="fl">0.25</span>, <span class="fl">1.0</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> xs</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>Linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">5</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(xs)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>[<span class="fl">0.0</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1.0</span>]</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> xs[<span class="dv">5</span>]</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    ...</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="pp">IndexError</span>: index out of <span class="bu">range</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">list</span>(xs), <span class="bu">sum</span>(xs), <span class="fl">0.75</span> <span class="kw">in</span> xs</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>([<span class="fl">0.0</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1.0</span>], <span class="fl">2.5</span>, <span class="va">True</span>)</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> big <span class="op">=</span> Linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">10</span><span class="op">**</span><span class="dv">12</span>)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">len</span>(big), big[<span class="dv">0</span>], big[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>(<span class="dv">1000000000000</span>, <span class="fl">0.0</span>, <span class="fl">1.0</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(Linspace(<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">101</span>))</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>[<span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="fl">2.0</span>, ..., <span class="fl">98.0</span>, <span class="fl">99.0</span>, <span class="fl">100.0</span>]</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">list</span>(Linspace(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">1</span>)), <span class="bu">list</span>(Linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>([<span class="fl">5.0</span>], [])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="1">
+<li>The last element must be exactly <code>stop</code>. The natural formula <code>start + i * step</code>, with <code>step = (stop - start) / (num - 1)</code> computed in <code>__init__()</code>, gives <code>0.9999999999999999</code> for <code>Linspace(0, 1, 50)[-1]</code>, and <code>start + (stop - start) * i / (num - 1)</code> gives <code>2.5999999999999996</code> for <code>Linspace(-0.7, 2.6, 2)[-1]</code>. Check it and fix the problem.</li>
+<li>What do <code>xs[1.5]</code> and <code>xs['a']</code> do in your class? Make them raise <code>TypeError</code>.</li>
+<li>Why do <code>list(xs)</code>, <code>sum(xs)</code> and <code>in</code> work, although the class has no method for them? What happens with <code>list(xs)</code> if <code>__getitem__()</code> returns <code>None</code> instead of raising <code>IndexError</code>?</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="arithmetic-operators" class="level2">
+<h2 class="anchored" data-anchor-id="arithmetic-operators">6. Arithmetic operators</h2>
+<p>The binary operators call the special methods <code>__add__()</code> (<code>+</code>), <code>__sub__()</code> (<code>-</code>), <code>__mul__()</code> (<code>*</code>), <code>__truediv__()</code> (<code>/</code>), <code>__floordiv__()</code> (<code>//</code>), <code>__mod__()</code> (<code>%</code>), <code>__pow__()</code> (<code>**</code>) and <code>__matmul__()</code> (<code>@</code>), and the unary ones <code>__neg__()</code> (<code>-x</code>), <code>__pos__()</code> (<code>+x</code>) and <code>__abs__()</code> (<code>abs(x)</code>). Let us add interval arithmetic to the class <code>Interval</code>: the sum of intervals is the set of all sums <span class="math inline">\(a + b\)</span> with <span class="math inline">\(a \in [a_1, a_2]\)</span> and <span class="math inline">\(b \in [b_1, b_2]\)</span>, i.e.&nbsp;<span class="math inline">\([a_1 + b_1, a_2 + b_2]\)</span>; a number <span class="math inline">\(c\)</span> is treated as the interval <span class="math inline">\([c, c]\)</span>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Interval:</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    ...</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__add__</span>(<span class="va">self</span>, other):</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">isinstance</span>(other, (<span class="bu">int</span>, <span class="bu">float</span>)):</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>            other <span class="op">=</span> Interval(other, other)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> <span class="bu">isinstance</span>(other, Interval):</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">NotImplemented</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Interval(<span class="va">self</span>.lo <span class="op">+</span> other.lo, <span class="va">self</span>.hi <span class="op">+</span> other.hi)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__radd__</span>(<span class="va">self</span>, other):</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span> <span class="op">+</span> other    <span class="co"># addition of intervals is commutative</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__neg__</span>(<span class="va">self</span>):</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Interval(<span class="op">-</span><span class="va">self</span>.hi, <span class="op">-</span><span class="va">self</span>.lo)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__sub__</span>(<span class="va">self</span>, other):</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span> <span class="op">+</span> (<span class="op">-</span>other)</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__rsub__</span>(<span class="va">self</span>, other):</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span><span class="va">self</span> <span class="op">+</span> other</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> x <span class="op">=</span> Interval(<span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> x <span class="op">+</span> Interval(<span class="dv">10</span>, <span class="dv">20</span>), <span class="op">-</span>x</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>(Interval(<span class="dv">11</span>, <span class="dv">22</span>), Interval(<span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> x <span class="op">+</span> <span class="dv">1</span>, <span class="dv">1</span> <span class="op">+</span> x, <span class="dv">1</span> <span class="op">-</span> x</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>(Interval(<span class="dv">2</span>, <span class="dv">3</span>), Interval(<span class="dv">2</span>, <span class="dv">3</span>), Interval(<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>))</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">sum</span>([x, x, x])</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>Interval(<span class="dv">3</span>, <span class="dv">6</span>)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> x <span class="op">+</span> <span class="st">'a'</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  File <span class="st">"&lt;stdin&gt;"</span>, line <span class="dv">1</span>, <span class="kw">in</span> <span class="op">&lt;</span>module<span class="op">&gt;</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="pp">TypeError</span>: unsupported operand <span class="bu">type</span>(s) <span class="cf">for</span> <span class="op">+</span>: <span class="st">'Interval'</span> <span class="kw">and</span> <span class="st">'str'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Python evaluates <code>x + y</code> as follows:</p>
+<ol type="1">
+<li>If <code>type(x)</code> defines <code>__add__()</code>, call <code>x.__add__(y)</code>; return the result unless it is <code>NotImplemented</code>.</li>
+<li>Otherwise, if <code>type(y)</code> defines the <em>reflected</em> method <code>__radd__()</code>, call <code>y.__radd__(x)</code>; return the result unless it is <code>NotImplemented</code>.</li>
+<li>Otherwise, raise <code>TypeError</code>.</li>
+</ol>
+<p>In <code>1 + x</code>, the method <code>int.__add__()</code> does not know intervals and returns <code>NotImplemented</code>, so <code>x.__radd__(1)</code> is called. Without <code>__radd__()</code>, <code>sum()</code> would not work either, since it starts from <code>0</code> and computes <code>0 + x</code> first. Each binary operator has its reflected method: <code>__rsub__()</code>, <code>__rmul__()</code>, and so on.</p>
+<div id="exercise-10-7" class="callout callout-style-default callout-tip callout-titled" title="Exercise 10.7">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 10.7
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Write a class <code>Array</code> whose instances are one-dimensional arrays of numbers with element-wise arithmetic, as in NumPy. Keep the elements in a list. The class should have the methods:</p>
+<ul>
+<li><code>__init__(iterable)</code>, storing the elements of <code>iterable</code> in a new list,</li>
+<li><code>__repr__()</code> and <code>__str__()</code>, as in the example below; for more than 10 elements, only the first three, <code>...</code> and the last three are shown, as in Exercise 10.6,</li>
+<li><code>__len__()</code>, <code>__getitem__(i)</code> and <code>__setitem__(i, value)</code>,</li>
+<li><code>__eq__()</code>: arrays are equal if they have equal elements,</li>
+<li><code>__add__()</code>, <code>__sub__()</code> and <code>__mul__()</code>, element-wise; the other operand is an <code>Array</code> of the same length (otherwise <code>ValueError</code> is raised) or a number, which is combined with every element,</li>
+<li><code>__radd__()</code>, <code>__rsub__()</code>, <code>__rmul__()</code> and <code>__neg__()</code>,</li>
+<li><code>__matmul__()</code>: <code>a @ b</code> is the dot product <span class="math inline">\(\sum_i a_i b_i\)</span> of arrays of the same length.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> a <span class="op">=</span> Array(<span class="bu">range</span>(<span class="dv">5</span>))</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> a</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>Array([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>])</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(a)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>]</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">len</span>(a), a[<span class="dv">2</span>]</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>(<span class="dv">5</span>, <span class="dv">2</span>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> a[<span class="dv">2</span>] <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> a</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>Array([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">3</span>, <span class="dv">4</span>])</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> b <span class="op">=</span> Array(<span class="bu">range</span>(<span class="dv">5</span>))</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> a <span class="op">==</span> b, b <span class="op">==</span> Array([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>]), b <span class="op">==</span> [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>]</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>(<span class="va">False</span>, <span class="va">True</span>, <span class="va">False</span>)</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> a <span class="op">+</span> b, a <span class="op">-</span> b, a <span class="op">*</span> b</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>(Array([<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">12</span>, <span class="dv">6</span>, <span class="dv">8</span>]), Array([<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">8</span>, <span class="dv">0</span>, <span class="dv">0</span>]), Array([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">20</span>, <span class="dv">9</span>, <span class="dv">16</span>]))</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="op">-</span>a, <span class="dv">2</span> <span class="op">*</span> b, b <span class="op">+</span> <span class="fl">0.5</span>, <span class="dv">1</span> <span class="op">-</span> b</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>(Array([<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">10</span>, <span class="op">-</span><span class="dv">3</span>, <span class="op">-</span><span class="dv">4</span>]), Array([<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>]), Array([<span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="fl">2.5</span>, <span class="fl">3.5</span>, <span class="fl">4.5</span>]), Array([<span class="dv">1</span>, <span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">2</span>, <span class="op">-</span><span class="dv">3</span>]))</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> a <span class="op">@</span> b</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="dv">46</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> a <span class="op">+</span> Array([<span class="dv">1</span>, <span class="dv">2</span>])</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    ...</span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a><span class="pp">ValueError</span>: arrays of different lengths: <span class="dv">5</span> <span class="kw">and</span> <span class="dv">2</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> d <span class="op">=</span> Array(<span class="bu">range</span>(<span class="dv">200</span>))</span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> d</span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>Array([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, ..., <span class="dv">197</span>, <span class="dv">198</span>, <span class="dv">199</span>])</span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(d)</span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, ..., <span class="dv">197</span>, <span class="dv">198</span>, <span class="dv">199</span>]</span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">sum</span>(d <span class="op">*</span> d) <span class="op">==</span> d <span class="op">@</span> d <span class="op">==</span> <span class="bu">sum</span>(k <span class="op">*</span> k <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">200</span>))</span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a><span class="va">True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="1">
+<li>Why must <code>__init__()</code> copy the elements into a new list, instead of storing <code>iterable</code> itself, even if it is a list?</li>
+<li>Which of the reflected methods can simply call the non-reflected one, as <code>__radd__()</code> of <code>Interval</code> does, and which cannot?</li>
+<li>How does <code>sum(d * d)</code> iterate over an <code>Array</code>? What is <code>sum([a, b])</code>, and which method of <code>Array</code> does <code>sum()</code> call first?</li>
+<li>In NumPy, <code>a == b</code> returns an array of <code>True</code> and <code>False</code>. Why is a plain <code>bool</code> more appropriate for a class like ours? <em>Hint</em>: <code>if a == b:</code>, <code>a in list_of_arrays</code>.</li>
+<li>Should <code>Array</code> be hashable?</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="callable-objects" class="level2">
+<h2 class="anchored" data-anchor-id="callable-objects">7. Callable objects</h2>
+<p>A call <code>x(arg1, arg2)</code> of an object that is not a function calls <code>x.__call__(arg1, arg2)</code>. An instance of a class with <code>__call__()</code> can thus be used wherever a function is expected:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LinearFunction:</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The function x -&gt; a*x + b."""</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, a, b):</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.a <span class="op">=</span> a</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.b <span class="op">=</span> b</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__call__</span>(<span class="va">self</span>, x):</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.a <span class="op">*</span> x <span class="op">+</span> <span class="va">self</span>.b</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__repr__</span>(<span class="va">self</span>):</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ss">f'LinearFunction(</span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>a<span class="sc">!r}</span><span class="ss">, </span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>b<span class="sc">!r}</span><span class="ss">)'</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__str__</span>(<span class="va">self</span>):</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>        sign <span class="op">=</span> <span class="st">'+'</span> <span class="cf">if</span> <span class="va">self</span>.b <span class="op">&gt;=</span> <span class="dv">0</span> <span class="cf">else</span> <span class="st">'-'</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ss">f'</span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>a<span class="sc">}</span><span class="ss">x </span><span class="sc">{</span>sign<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span><span class="bu">abs</span>(<span class="va">self</span>.b)<span class="sc">}</span><span class="ss">'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> f <span class="op">=</span> LinearFunction(<span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(f)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span><span class="er">x</span> <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> f(<span class="dv">10</span>), <span class="bu">list</span>(<span class="bu">map</span>(f, <span class="bu">range</span>(<span class="dv">5</span>)))</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>(<span class="dv">19</span>, [<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">7</span>])</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">callable</span>(f), <span class="bu">callable</span>(Interval(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>(<span class="va">True</span>, <span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A callable object is an alternative to a closure (Lab 8): <code>make_linear(a, b)</code> returning <code>lambda x: a * x + b</code> computes the same values. The object, however, keeps its data in attributes that can be read, it can have other methods and a readable representation, and its class can define operations on such functions. Functions, classes and bound methods are callable too, and <code>callable(x)</code> tells whether <code>x</code> can be called.</p>
+<div id="exercise-10-8" class="callout callout-style-default callout-tip callout-titled" title="Exercise 10.8">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 10.8
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Generalize <code>LinearFunction</code> to a class <code>Polynomial</code>, whose instances represent polynomials <span class="math inline">\(a_0 + a_1 x + \dots + a_n x^n\)</span>, initialized with the list of coefficients <span class="math inline">\([a_0, a_1, \ldots, a_n]\)</span>. Write it in a module <code>polynomial.py</code>. Trailing zero coefficients are removed, so the list of the zero polynomial is empty. The class should have:</p>
+<ul>
+<li><code>__repr__()</code> and <code>__str__()</code>, as in the example below; the terms are written from the highest power, without zero terms; the coefficients 1 and -1 are written as a sign only, except in the constant term,</li>
+<li><code>degree()</code>, returning the degree of the polynomial; by convention, the zero polynomial has degree <span class="math inline">\(-1\)</span> here,</li>
+<li><code>__call__(x)</code>, returning the value at <code>x</code>, computed with Horner’s scheme: <span class="math inline">\(a_0 + x(a_1 + x(a_2 + \dots + x(a_{n-1} + x a_n)\dots))\)</span>,</li>
+<li><code>__eq__()</code>, <code>__add__()</code>, <code>__sub__()</code>, <code>__mul__()</code> and <code>__neg__()</code>, with polynomials and numbers as the other operand, and the reflected methods,</li>
+<li><code>derivative()</code>, returning the derivative.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> p <span class="op">=</span> Polynomial([<span class="dv">1</span>, <span class="op">-</span><span class="dv">2</span>, <span class="dv">1</span>])</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> p</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>Polynomial([<span class="dv">1</span>, <span class="op">-</span><span class="dv">2</span>, <span class="dv">1</span>])</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(p)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>x<span class="op">^</span><span class="dv">2</span> <span class="op">-</span> <span class="dv">2</span><span class="er">x</span> <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> p.degree(), Polynomial([<span class="dv">0</span>, <span class="dv">0</span>]).degree(), Polynomial([<span class="dv">0</span>, <span class="dv">0</span>])</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>(<span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>, Polynomial([]))</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> p(<span class="dv">3</span>), [p(x) <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>)]</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>(<span class="dv">4</span>, [<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">4</span>])</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q <span class="op">=</span> Polynomial([<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>])</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(q)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>x <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> q <span class="op">*</span> q <span class="op">==</span> p, p <span class="op">-</span> q <span class="op">*</span> q <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>(<span class="va">True</span>, <span class="va">True</span>)</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(p <span class="op">+</span> q)</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>x<span class="op">^</span><span class="dv">2</span> <span class="op">-</span> x</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(<span class="op">-</span>q <span class="op">*</span> <span class="dv">2</span> <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a><span class="op">-</span><span class="dv">2</span><span class="er">x</span> <span class="op">+</span> <span class="dv">3</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(<span class="dv">3</span> <span class="op">*</span> q <span class="op">*</span> q <span class="op">*</span> q)</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="dv">3</span><span class="er">x</span><span class="op">^</span><span class="dv">3</span> <span class="op">-</span> <span class="dv">9</span><span class="er">x</span><span class="op">^</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">9</span><span class="er">x</span> <span class="op">-</span> <span class="dv">3</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(p.derivative())</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span><span class="er">x</span> <span class="op">-</span> <span class="dv">2</span></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(Polynomial([<span class="dv">1</span>, <span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]))</span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a><span class="op">-</span>x<span class="op">^</span><span class="dv">2</span> <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(Polynomial([]))</span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a><span class="dv">0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><a href="https://github.com/rodakt/ItP/blob/2026-27/tests/lab_10/test_polynomial.py">Here</a> you can find <code>unittest</code> tests of the class. Save them as <code>test_polynomial.py</code> in the directory of your <code>polynomial.py</code> and run them.</p>
+<ol type="1">
+<li>Why does <code>sum([p, q, q])</code> work?</li>
+<li>What is <code>p(q)</code>, if <code>q</code> is a <code>Polynomial</code>? Check that <code>p(Polynomial([1, 1]))</code> is the polynomial <span class="math inline">\(x^2\)</span>, and explain.</li>
+<li>If NumPy is installed, compare <code>Polynomial</code> with <code>numpy.polynomial.Polynomial</code>.</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="challenge-optional" class="level2">
+<h2 class="anchored" data-anchor-id="challenge-optional">8. Challenge (optional)</h2>
+<div id="exercise-10-9" class="callout callout-style-default callout-tip callout-titled" title="Exercise 10.9 (challenge)">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 10.9 (challenge)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Write a class <code>Mod</code> whose instances represent the residue classes of integers modulo <span class="math inline">\(n \geq 2\)</span>. <code>Mod(a, n)</code> keeps <code>a % n</code> and <code>n</code>. The class should have:</p>
+<ul>
+<li><code>__repr__()</code>, e.g.&nbsp;<code>Mod(3, 7)</code> for <code>Mod(10, 7)</code>,</li>
+<li><code>__add__()</code>, <code>__sub__()</code>, <code>__mul__()</code>, <code>__neg__()</code> and the reflected methods, with another <code>Mod</code> of the same modulus or with an <code>int</code>; different moduli raise <code>ValueError</code>,</li>
+<li><code>__pow__()</code> with a non-negative integer exponent, computed with the built-in <code>pow(a, k, n)</code>,</li>
+<li><code>__truediv__()</code>, multiplying by the inverse: <code>pow(b, -1, n)</code> computes it, or raises <code>ValueError</code> if <span class="math inline">\(\gcd(b, n) \neq 1\)</span>,</li>
+<li><code>__eq__()</code>, comparing with a <code>Mod</code> of the same modulus or with an <code>int</code>: <code>Mod(3, 7) == 10</code> is <code>True</code>.</li>
+</ul>
+<ol type="1">
+<li>Check Fermat’s little theorem, <span class="math inline">\(a^{p-1} = 1\)</span> in <span class="math inline">\(\mathbb{Z}_p\)</span> for <span class="math inline">\(a \neq 0\)</span>, for <span class="math inline">\(p = 101\)</span>. For which <span class="math inline">\(a \in \{1, \ldots, 560\}\)</span> is <span class="math inline">\(a^{560} = 1\)</span> in <span class="math inline">\(\mathbb{Z}_{561}\)</span>? Factor 561.</li>
+<li>Without changing the class <code>Polynomial</code> of Exercise 10.8, evaluate <span class="math inline">\(x^2 + 1\)</span> at all the elements of <span class="math inline">\(\mathbb{Z}_p\)</span> for the primes <span class="math inline">\(p &lt; 50\)</span>. For which <span class="math inline">\(p\)</span> does it have a root? Formulate a conjecture.</li>
+<li><code>Mod(3, 7) == 3</code> and <code>Mod(3, 7) == 10</code>, but <code>3 != 10</code>. Which properties of equality are lost? Can <code>__hash__()</code> be defined so that equal objects have equal hashes? What would a dictionary with the keys <code>3</code>, <code>10</code> and <code>Mod(3, 7)</code> contain if you tried? Decide whether <code>Mod</code> should be hashable, or whether it should compare equal to integers at all; what would <code>p(x) == 0</code> require in item 2 then?</li>
+</ol>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rodakt\.github\.io\/ItP\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
