@@ -102,14 +102,9 @@ Point(3, 4)
 [Point(3, 4), Point(0.5, -1)]
 >>> f'{p} is {p!r}'
 '(3, 4) is Point(3, 4)'
->>> eval(repr(p)).distance(p)
-0.0
 ```
 
-The built-in function `eval(s)` evaluates the string `s` as a Python expression; use it only on strings you trust.
-
-1. What do `p` and `print([p])` show if the class defines only `__str__()`? And if it defines only `__repr__()`?
-2. Use `type(self).__name__` (Lab 9) instead of the name `Point` in `__repr__()`. Why is it better? *Hint*: consider a subclass of `Point`.
+What do `p` and `print([p])` show if the class defines only `__str__()`? And if it defines only `__repr__()`?
 
 :::
 
@@ -199,9 +194,8 @@ Traceback (most recent call last):
 TypeError: '<' not supported between instances of 'Version' and 'str'
 ```
 
-1. Keep the components as a tuple of integers. Which tuple should `__eq__()`, `__lt__()` and `__hash__()` compare and hash, so that `Version('2') == Version('2.0')` and the hashes agree?
-2. Why do `sorted()`, `max()` and `>` work, although you defined only `__lt__()`? What does `Version('1') <= Version('2')` do?
-3. In Lab 7 you sorted such strings with a key function, e.g. `sorted(strings, key=lambda s: tuple(map(int, s.split('.'))))`. When is a class better than a key function?
+1. Why do `sorted()`, `max()` and `>` work, although you defined only `__lt__()`? What does `Version('1') <= Version('2')` do?
+2. In Lab 7 you sorted such strings with a key function, e.g. `sorted(strings, key=lambda s: tuple(map(int, s.split('.'))))`. When is a class better than a key function?
 
 :::
 
@@ -246,7 +240,7 @@ AttributeError: property 'lo' of 'Interval' object has no setter
 
 (Before Python 3.11, the message is `can't set attribute 'lo'`.) The other methods of `Interval` work unchanged, since `self.lo` now reads the property. Note that `x.width` is written without round brackets, like an attribute, and it is always up to date. Compare it with the question about `area` in Exercise 9.1.
 
-A non-public attribute with a read-only property replaces a private field with a getter of C++ or Java: the value is read as `x.lo`, not as `x.get_lo()`, and it cannot be assigned from outside. Attributes that may be assigned freely stay plain attributes, without getters and setters, as Lab 9 said.
+A non-public attribute with a read-only property replaces a private field with a getter of C++ or Java: the value is read as `x.lo`, not as `x.get_lo()`, and it cannot be assigned from outside. Attributes that may be assigned freely stay plain attributes, without getters and setters, as Lab 9 said. If a plain attribute later needs a check or a computation, it can be turned into a property with the same name, and the code that uses it does not change; a property can also have a *setter*, a method called on assignment, defined with the decorator `@name.setter`.
 
 ::: {.callout-tip #exercise-10-4 title="Exercise 10.4"}
 
@@ -359,6 +353,8 @@ IndexError: queue is full
 >>> eval(repr(q))
 Queue(3, [40])
 ```
+
+The built-in function `eval(s)` evaluates the string `s` as a Python expression; use it only on strings you trust. The last example checks that `repr(q)` recreates the queue, as the `repr()` of Section 2 should: it works only if `__init__()` accepts what `__repr__()` writes.
 
 [Here](https://github.com/rodakt/ItP/blob/2026-27/tests/lab_10/test_ring_queue.py) you can find `unittest` tests of the class (Lab 6). Save them as `test_ring_queue.py` in the directory of your `ring_queue.py` and run them.
 
