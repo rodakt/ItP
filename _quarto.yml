@@ -3,6 +3,7 @@ project:
   render:              # whitelist: nothing else in the directory is rendered
     - index.qmd
     - "lab_*.qmd"
+    - sample_final.qmd
 
 lang: en
 
@@ -16,6 +17,7 @@ website:
       - index.qmd
       - section: "Labs"
         contents: "lab_*.qmd"   # released labs appear automatically
+      - sample_final.qmd
 
 format:
   html:

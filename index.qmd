@@ -20,7 +20,7 @@ Materials for the laboratory classes. New labs are published here as the semeste
 
 ## Assessment
 
-In-class written assessment, last class.
+In-class test at the last class: five programming problems, solved on a computer without internet access. See the [sample test](sample_final.qmd).
 
 ## Literature
 

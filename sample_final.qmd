@@ -1,0 +1,258 @@
+---
+title: "Final test (sample)"
+subtitle: "Introduction to Python for Data Science"
+author: "Tomasz Rodak"
+---
+
+## Rules
+
+* Solve each problem in a separate file named `<problem number>.py` (`1.py`, ..., `5.py`). Save all files on the desktop in a directory named with your student number in USOS.
+* It is not allowed to use the internet, your own laptop, notes or a flash drive.
+* Each problem is worth 10 points.
+
+| Points  | Mark |
+|---------|------|
+| 25 – 29 | 3    |
+| 30 – 34 | 3+   |
+| 35 – 39 | 4    |
+| 40 – 44 | 4+   |
+| 45 – 50 | 5    |
+
+::: {.callout-important title="Output must match the examples exactly"}
+Names of functions, classes and files, messages, spaces, quotes and the format of numbers must be exactly as in the examples. **Every difference costs points**, even if the program "works".
+
+* Problems 2–5 come with a template. Copy the whole template (button in the upper right corner of the code block) into your file and replace `pass` with your code. Run the file: the doctests check your output and the last line of the report should be `Test passed.`
+* Passing the examples is necessary, but not sufficient: the solutions are also checked with other data.
+:::
+
+## 1.
+
+The file `<name>.txt` contains the grades of students. Each non-blank line contains a name followed by one or more grades, separated by whitespace. Blank lines (empty or containing only whitespace) may occur anywhere and are skipped.
+
+Write a program that:
+
+* asks the user for the name of the file without the `.txt` extension, with the prompt `File name: `,
+* opens `<name>.txt` (in the directory of the program) with UTF-8 encoding; if the file does not exist, prints `File not found.` and ends,
+* writes the file `<name>_avg.txt` (UTF-8), with one line `<student>: <average>` for each student, in the order of the input file; the average is printed with two digits after the decimal point,
+* prints `Saved <number of students> students to <name>_avg.txt.`
+
+Example input file `grades.txt`:
+
+```text
+Alice 5 4 4.5
+Bob   3
+
+  Carol 4.5 5 5 3.5
+
+```
+
+Session:
+
+```text
+File name: grades
+Saved 3 students to grades_avg.txt.
+```
+
+The file `grades_avg.txt`:
+
+```text
+Alice: 4.50
+Bob: 3.00
+Carol: 4.50
+```
+
+Session with a missing file:
+
+```text
+File name: grade
+File not found.
+```
+
+## 2.
+
+Complete the function `local_maxima(seq)`. An element of `seq` is a *local maximum* if it is strictly greater than each of its neighbours (the first and the last element have one neighbour, a single element has none).
+
+```python
+def local_maxima(seq):
+    """Return the list of indices of the local maxima of seq, in increasing order.
+
+    Args:
+    seq -- a sequence of comparable elements
+
+    Example:
+    >>> local_maxima([1, 3, 2, 5, 4])
+    [1, 3]
+    >>> local_maxima([5, 1, 2])
+    [0, 2]
+    >>> local_maxima([1, 2, 2, 1])
+    []
+    >>> local_maxima([7])
+    [0]
+    >>> local_maxima([])
+    []
+    >>> local_maxima('abcba')
+    [2]
+    """
+    pass
+
+
+if __name__ == '__main__':
+    import doctest
+    doctest.testmod(verbose=True)
+```
+
+## 3.
+
+Complete the function `compose(*funcs)`. It takes any number of one-parameter functions and returns their composition: a one-parameter function `h` such that `compose(f, g, k)(x)` equals `f(g(k(x)))`. The composition of no functions is the identity.
+
+```python
+def compose(*funcs):
+    """Return the composition of the one-parameter functions funcs.
+
+    The rightmost function is applied first.
+
+    Example:
+    >>> inc = lambda x: x + 1
+    >>> double = lambda x: 2 * x
+    >>> compose(inc, double)(5)
+    11
+    >>> compose(double, inc)(5)
+    12
+    >>> compose(str, abs, double)(-4)
+    '8'
+    >>> compose(len)('abc')
+    3
+    >>> compose()(42)
+    42
+    >>> h = compose(inc, inc, inc)
+    >>> [h(x) for x in range(3)]
+    [3, 4, 5]
+    """
+    pass
+
+
+if __name__ == '__main__':
+    import doctest
+    doctest.testmod(verbose=True)
+```
+
+## 4.
+
+Complete the generator function `chunks(seq, n)` **or** the iterator class `Chunks` with the same behaviour (only one of them is required). The parameter `seq` is a sequence and `n` is a positive integer. The iterator yields consecutive slices of `seq` of length `n`; the last slice may be shorter. If `seq` is empty, the iterator is empty.
+
+Generator function:
+
+```python
+def chunks(seq, n):
+    """Yield consecutive slices of seq of length n (the last one may be shorter).
+
+    Args:
+    seq -- a sequence
+    n -- a positive integer
+
+    Example:
+    >>> g = chunks('abcdefg', 3)
+    >>> next(g)
+    'abc'
+    >>> list(g)
+    ['def', 'g']
+    >>> list(chunks([1, 2, 3, 4], 2))
+    [[1, 2], [3, 4]]
+    >>> list(chunks((1, 2, 3), 5))
+    [(1, 2, 3)]
+    >>> list(chunks('', 2))
+    []
+    """
+    pass
+
+
+if __name__ == '__main__':
+    import doctest
+    doctest.testmod(verbose=True)
+```
+
+Class:
+
+```python
+class Chunks:
+    """Iterator over consecutive slices of seq of length n (the last one may be shorter).
+
+    Args:
+    seq -- a sequence
+    n -- a positive integer
+
+    Example:
+    >>> g = Chunks('abcdefg', 3)
+    >>> next(g)
+    'abc'
+    >>> list(g)
+    ['def', 'g']
+    >>> list(Chunks([1, 2, 3, 4], 2))
+    [[1, 2], [3, 4]]
+    >>> list(Chunks((1, 2, 3), 5))
+    [(1, 2, 3)]
+    >>> list(Chunks('', 2))
+    []
+    """
+    pass
+
+
+if __name__ == '__main__':
+    import doctest
+    doctest.testmod(verbose=True)
+```
+
+## 5.
+
+Complete the class `Duration`. Its objects represent lengths of time in hours and minutes. The class has the following methods:
+
+* `__init__(self, hours=0, minutes=0)`: the arguments are integers. If either of them is negative, raise `ValueError` with the message `negative duration`. Minutes above 59 are carried over to hours, so that the attribute `minutes` is always between 0 and 59.
+* `__repr__(self)`: returns a string of the form `Duration(<hours>, <minutes>)`.
+* `__str__(self)`: returns a string of the form `<hours>:<minutes>`, where the minutes always have two digits.
+* `__add__(self, other)`: returns the sum of two durations as a new `Duration`.
+* `__eq__(self, other)`: two durations are equal if they have the same hours and minutes.
+
+```python
+class Duration:
+    """Represents a length of time in hours and minutes.
+
+    Attributes:
+    hours -- a non-negative integer
+    minutes -- an integer between 0 and 59
+
+    Example:
+    >>> d = Duration(1, 30)
+    >>> d.hours, d.minutes
+    (1, 30)
+    >>> d
+    Duration(1, 30)
+    >>> print(d)
+    1:30
+    >>> Duration(minutes=125)
+    Duration(2, 5)
+    >>> str(Duration(minutes=125))
+    '2:05'
+    >>> Duration()
+    Duration(0, 0)
+    >>> Duration(1, 45) + Duration(2, 20)
+    Duration(4, 5)
+    >>> Duration(2, 0) == Duration(1, 60)
+    True
+    >>> Duration(2, 0) == Duration(2, 1)
+    False
+    >>> Duration(1, -5)
+    Traceback (most recent call last):
+        ...
+    ValueError: negative duration
+    """
+    pass
+
+
+if __name__ == '__main__':
+    import doctest
+    doctest.testmod(verbose=True)
+```
+
+## Solutions
+
+[Here](https://github.com/rodakt/ItP/tree/2026-27/sample_final) you can find sample solutions and the file `grades.txt`. Solve the problems yourself first, under the conditions of the test.
