@@ -1,0 +1,487 @@
+---
+title: "Lab 11: Iterators and generators"
+subtitle: "Introduction to Python for Data Science"
+author: "Tomasz Rodak"
+---
+
+## 1. Iterables and iterators
+
+A `for` loop works with lists, strings, tuples, ranges and dictionaries, with files (Lab 4), with the results of `enumerate()` (Lab 3), `map()` and `filter()` (Lab 7), and with the class `Squares` of Lab 10. All these objects are *iterable*. The loop does not index them. It asks the object for an *iterator*, an object that returns the elements one at a time. The built-in function `iter(x)` returns an iterator over `x`, and `next(it)` returns the next element of the iterator `it`. When there are no more elements, `next()` raises the exception `StopIteration`:
+
+```python
+>>> it = iter([10, 20, 30])
+>>> it
+<list_iterator object at 0x7f0e5c3a2b30>
+>>> next(it), next(it)
+(10, 20)
+>>> next(it)
+30
+>>> next(it)
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+StopIteration
+>>> next(it, 'end')
+'end'
+```
+
+With a second argument, `next()` returns it instead of raising `StopIteration`. The loop `for x in items:` thus does the same as
+
+```python
+it = iter(items)
+while True:
+    try:
+        x = next(it)
+    except StopIteration:
+        break
+    ...    # the body of the loop
+```
+
+`iter(x)` calls the special method `x.__iter__()`, and `next(it)` calls `it.__next__()`. If a class has no `__iter__()` but has `__getitem__()`, `iter()` returns an iterator that calls `__getitem__()` with the indices 0, 1, 2, ... until `IndexError` is raised; this is how `Squares` of Lab 10 works in a `for` loop. There are two kinds of objects:
+
+* An *iterable* has a method `__iter__()` that returns an iterator. Lists, strings, dictionaries and ranges are iterables, but not iterators: `next([1, 2])` raises `TypeError`. Every call of `iter()` returns a new, independent iterator, so a list can be traversed many times, also in nested loops.
+* An *iterator* has a method `__next__()`, and a method `__iter__()` that returns the iterator itself, so an iterator is iterable as well and can be used in a `for` loop. It can be traversed only once: this is what you saw for `map()` in Lab 7. Files and the results of `enumerate()`, `map()`, `filter()` and `zip()` (below) are iterators.
+
+```python
+>>> words = ['Lorem', 'ipsum', 'dolor']
+>>> iter(words) is iter(words)
+False
+>>> e = enumerate(words)
+>>> iter(e) is e
+True
+>>> next(e)
+(0, 'Lorem')
+>>> list(e)
+[(1, 'ipsum'), (2, 'dolor')]
+>>> list(e)
+[]
+```
+
+The built-in function `zip()` returns an iterator of tuples, the $i$-th of which contains the $i$-th elements of all the arguments of `zip()`; it stops at the end of the shortest one. It is the usual way to traverse several sequences in parallel, e.g. columns of data:
+
+```python
+>>> names = ['Ala', 'Ola', 'Ela']
+>>> points = [17, 23, 20]
+>>> for name, p in zip(names, points):
+...     print(f'{name}: {p}')
+...
+Ala: 17
+Ola: 23
+Ela: 20
+>>> list(zip(names, points, 'ABCD'))
+[('Ala', 17, 'A'), ('Ola', 23, 'B'), ('Ela', 20, 'C')]
+>>> dict(zip(names, points))
+{'Ala': 17, 'Ola': 23, 'Ela': 20}
+```
+
+::: {.callout-note title="Iterators in C++ and Java"}
+
+* In Java, an `Iterable` has a method `iterator()`, which returns an `Iterator` with the methods `hasNext()` and `next()`; the loop `for (T x : items)` uses them. A Python iterator has no `hasNext()`: the end is signalled by the exception `StopIteration`, in the EAFP style of Lab 6.
+* In C++, a container has the methods `begin()` and `end()`, returning iterators, which are generalized pointers; the loop `for (auto x : v)` advances the first one until it is equal to the second one. A C++ iterator can be dereferenced repeatedly, and some can move backwards; a Python iterator can only give the next element.
+
+:::
+
+::: {.callout-tip #exercise-11-1 title="Exercise 11.1"}
+
+1. Write the loop `for c in 'abc': print(c)` as a `while` loop with `iter()` and `next()`.
+2. Predict, then check what the following lines print, and explain:
+
+   ```python
+   it = iter(range(10))
+   print(5 in it, list(it))
+   print(3 in it)
+   ```
+
+3. Let `it = iter(range(6))`. What is `list(zip(it, it))`, and why? Use this idiom to turn the list `[1, 2, 3, 4, 5, 6]` of coordinates $x_1, y_1, x_2, y_2, \ldots$ into the list of points `[(1, 2), (3, 4), (5, 6)]`.
+4. The first line of a CSV file is often a header with the names of the columns. How can `next()` skip it before a `for` loop over the remaining lines of the file?
+
+:::
+
+## 2. Iterator classes
+
+The instances of a class are iterators if the class defines `__next__()`, which returns the next element or raises `StopIteration`, and `__iter__()`, which returns `self`:
+
+```python
+class ReverseIterator:
+    """An iterator over a sequence, from the last element to the first."""
+
+    def __init__(self, sequence):
+        self.sequence = sequence
+        self.index = len(sequence)
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        if self.index == 0:
+            raise StopIteration
+        self.index -= 1
+        return self.sequence[self.index]
+```
+
+```python
+>>> it = ReverseIterator('abc')
+>>> next(it)
+'c'
+>>> for c in it:
+...     print(c)
+...
+b
+a
+>>> list(it)
+[]
+```
+
+The iterator remembers its position in the attribute `index`. Once `__next__()` has raised `StopIteration`, it must raise it at every later call: an exhausted iterator stays exhausted. The built-in function `reversed(seq)` does the same as `ReverseIterator(seq)`.
+
+The examples in the exercises are ready-made doctests, as in Lab 10. Copy them into the docstrings of your classes and functions, and run them with `doctest`.
+
+::: {.callout-tip #exercise-11-2 title="Exercise 11.2"}
+
+Write a class `Fibonacci` whose instances are infinite iterators over the generalized Fibonacci sequence of Exercise 9.5, $F_0 = a$, $F_1 = b$, $F_n = F_{n-1} + F_{n-2}$, initialized with `Fibonacci(a=0, b=1)`.
+
+```python
+>>> fib = Fibonacci()
+>>> next(fib), next(fib), next(fib)
+(0, 1, 1)
+>>> [next(fib) for _ in range(10)]
+[2, 3, 5, 8, 13, 21, 34, 55, 89, 144]
+>>> lucas = Fibonacci(2, 1)
+>>> [next(lucas) for _ in range(8)]
+[2, 1, 3, 4, 7, 11, 18, 29]
+>>> small = []
+>>> for f in Fibonacci():
+...     if f > 50:
+...         break
+...     small.append(f)
+...
+>>> small
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+```
+
+1. What does `list(Fibonacci())` do?
+2. Compare the class with the class `Fib` of Exercise 9.5. Which one would you use to print $F_0, \ldots, F_{1000}$, and which one to compute $F_{1000}$ many times? Why does `Fibonacci` have no problem with the recursion limit?
+
+:::
+
+::: {.callout-tip #exercise-11-3 title="Exercise 11.3"}
+
+1. Complete the class `Cycle`. Do not use `itertools.cycle()` or a similar tool.
+
+   ```python
+   class Cycle:
+       """An iterator that cycles indefinitely over the given sequence.
+
+       It repeatedly goes through the elements of the sequence in order.
+       If the sequence is empty, the iterator stops at once.
+
+       >>> cycle = Cycle('abc')
+       >>> next(cycle), next(cycle), next(cycle), next(cycle)
+       ('a', 'b', 'c', 'a')
+       >>> [next(cycle) for _ in range(10)]
+       ['b', 'c', 'a', 'b', 'c', 'a', 'b', 'c', 'a', 'b']
+       >>> list(Cycle([]))
+       []
+       """
+       pass
+   ```
+
+2. Complete the class `NCycle`, which goes through the sequence `n` times.
+
+   ```python
+   class NCycle:
+       """An iterator that cycles n times over the given sequence.
+
+       >>> cycle = NCycle('abc', 2)
+       >>> next(cycle), next(cycle), next(cycle), next(cycle)
+       ('a', 'b', 'c', 'a')
+       >>> list(cycle)
+       ['b', 'c']
+       >>> list(NCycle([], 3)), list(NCycle('abc', 0))
+       ([], [])
+       >>> list(NCycle((10, 20, 30, 40), 1))
+       [10, 20, 30, 40]
+       """
+       pass
+   ```
+
+The argument is a sequence: it can be indexed and has a length. Do not try to support any iterable, e.g. a file or a `map` object; Exercise 11.5 shows why that is harder.
+
+:::
+
+::: {.callout-tip #exercise-11-4 title="Exercise 11.4"}
+
+Complete the class `Dice`. Simulate a roll with `random.randint(1, 6)` (Lab 2). The function `random.seed()` makes the random numbers reproducible: after `random.seed(0)`, the same numbers are drawn every time, which makes doctests possible.
+
+```python
+import random
+
+class Dice:
+    """An iterator that rolls a die until the given number appears.
+
+    Each roll gives a random integer from 1 to 6. The iteration stops
+    right after the given number has been rolled.
+
+    >>> random.seed(0)
+    >>> [random.randint(1, 6) for _ in range(15)]
+    [4, 4, 1, 3, 5, 4, 4, 3, 4, 3, 5, 2, 5, 2, 3]
+    >>> random.seed(0)
+    >>> list(Dice(4))
+    [4]
+    >>> random.seed(0)
+    >>> list(Dice(5))
+    [4, 4, 1, 3, 5]
+    >>> random.seed(0)
+    >>> die = Dice(1)
+    >>> next(die), next(die), next(die)
+    (4, 4, 1)
+    >>> list(die)
+    []
+    >>> Dice(7)
+    Traceback (most recent call last):
+        ...
+    ValueError: number must be between 1 and 6
+    """
+    pass
+```
+
+1. What would the last `list(die)` return, if `__next__()` checked only whether the current roll is the given number?
+2. Why must `Dice(7)` raise an exception?
+3. Use `Dice` to estimate the mean number of rolls needed to get a six, from 100 000 experiments. What is the exact value?
+
+:::
+
+## 3. Generators
+
+Writing an iterator class is cumbersome: the state has to be kept in attributes, and `__next__()` has to work out where it stopped the previous time. A *generator function* does the same with much less code. It is a function that contains the statement `yield`. Calling it does not execute its body, but returns a *generator*, which is an iterator. Every call of `next()` executes the body until the next `yield`, which returns the value to `next()` and suspends the function; the next call of `next()` resumes it just after the `yield`, with all the local variables unchanged. When the function ends, `StopIteration` is raised:
+
+```python
+>>> def countdown(n):
+...     print('start')
+...     while n > 0:
+...         yield n
+...         n -= 1
+...     print('end')
+...
+>>> g = countdown(2)
+>>> g
+<generator object countdown at 0x7f8b2c1d4e40>
+>>> next(g)
+start
+2
+>>> next(g)
+1
+>>> next(g)
+end
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+StopIteration
+>>> list(countdown(3))
+start
+end
+[3, 2, 1]
+```
+
+Note that `start` is printed only by the first `next()`, not by `countdown(2)`. A `return` statement in a generator function ends the iteration as well. The Fibonacci iterator of Exercise 11.2 becomes:
+
+```python
+def fibonacci(a=0, b=1):
+    """Yield the terms of the Fibonacci sequence with F_0 = a, F_1 = b."""
+    while True:
+        yield a
+        a, b = b, a + b
+```
+
+```python
+>>> fib = fibonacci()
+>>> next(fib), next(fib)
+(0, 1)
+>>> [next(fib) for _ in range(10)]
+[1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+```
+
+The state that the class kept in attributes is kept in local variables, and the place where the function was suspended replaces the bookkeeping of `__next__()`. A generator keeps its state between calls just like a closure with `nonlocal` variables (Lab 8), but each `next()` continues from where the previous one stopped, not from the beginning of the function.
+
+A generator function is the easiest way to write the method `__iter__()` of a container. A container should not be its own iterator: it could then be traversed only once, and two nested loops over it would share one position. Its `__iter__()` should return a new iterator at every call, and a generator function returns a new generator at every call. For the class `Stack` of Exercise 9.6, which keeps its elements in a list, say in the attribute `items`:
+
+```python
+class Stack:
+    ...
+
+    def __iter__(self):
+        """Yield the elements from the top of the stack to the bottom."""
+        for i in range(len(self.items) - 1, -1, -1):
+            yield self.items[i]
+```
+
+```python
+>>> s = Stack()
+>>> for x in [1, 2, 3]:
+...     s.push(x)
+...
+>>> list(s), max(s), 2 in s
+([3, 2, 1], 3, True)
+>>> [(x, y) for x in s for y in s if x < y]
+[(2, 3), (1, 3), (1, 2)]
+```
+
+`__iter__()` may return any iterator, so `return reversed(self.items)` would work as well. With `__iter__()`, the class works with `for`, `list()`, `max()`, `in` and the other functions that accept iterables, and it needs neither `__getitem__()` nor `__contains__()` for that.
+
+::: {.callout-tip #exercise-11-5 title="Exercise 11.5"}
+
+Write generator functions `cycle(iterable)`, `ncycle(iterable, n)` and `dice(number)` that do the same as the classes of Exercises 11.3 and 11.4; again, do not use `itertools`. Adapt the doctests of those exercises, and add these:
+
+```python
+>>> c = cycle(map(str.upper, 'abc'))
+>>> [next(c) for _ in range(7)]
+['A', 'B', 'C', 'A', 'B', 'C', 'A']
+>>> list(ncycle(iter('ab'), 3))
+['a', 'b', 'a', 'b', 'a', 'b']
+```
+
+The functions accept any **iterable**, not only sequences.
+
+1. Why must `cycle()` keep a copy of the elements, although `Cycle` did not? Do the doctests pass if it does not? How much memory does `cycle()` need for a file of 1 GB?
+2. Compare the lengths of the functions and of the classes. Which version of `dice()` is easier to check for the rule that an exhausted iterator stays exhausted?
+
+:::
+
+::: {.callout-tip #exercise-11-6 title="Exercise 11.6"}
+
+Add a method `__iter__()`, a generator function, to the class `Queue` of Exercise 10.5. It yields the elements from the front to the back without removing them.
+
+```python
+>>> q = Queue(3, [10, 20, 30])
+>>> q.dequeue()
+10
+>>> q.enqueue(40)
+>>> list(q), sum(q), 40 in q
+([20, 30, 40], 90, True)
+>>> [x + y for x in q for y in q if x < y]
+[50, 60, 70]
+>>> len(q)
+3
+```
+
+1. Why could `Queue` not be used in a `for` loop before, although `Squares` of Lab 10 could? Check the error.
+2. Simplify `__repr__()` with `__iter__()`. Do the tests of Exercise 10.5 still pass?
+3. Why would the nested comprehension above fail if `Queue` were its own iterator, as `ReverseIterator` is?
+4. Collections should not be changed while they are traversed. Predict, then check, what the following loops do:
+
+   ```python
+   lst = [1, 2, 2, 3]
+   for x in lst:
+       if x == 2:
+           lst.remove(x)
+   print(lst)
+
+   d = {'a': 1, 'b': 0, 'c': 0}
+   for key in d:
+       if d[key] == 0:
+           del d[key]
+   ```
+
+   Explain the result for the list with the index kept by its iterator. Correct both loops by iterating over a copy, `list(lst)` and `list(d)`, or by building a new collection with a comprehension.
+
+:::
+
+::: {.callout-tip #exercise-11-7 title="Exercise 11.7"}
+
+A *singly linked list* keeps its elements in *nodes*: each node holds an element and a reference to the next node, or `None` in the last node. The list itself keeps a reference to the first node, the *head*.
+
+1. Design the public interface of a class `LinkedList` first. Write the class with docstrings and doctests of all the methods, whose bodies are just `pass`. The class should have at least the methods `__init__(iterable=())`, `push_front(value)`, `pop_front()`, `__len__()`, `__getitem__(i)`, `__eq__()` and `__repr__()`, returning e.g. `'LinkedList([1, 2, 3])'`. Which of them raise exceptions, and which?
+2. Implement the class. Write a non-public class `_Node` (Lab 10) with the attributes `value` and `next`. `__len__()` should not traverse the list. In which order must `__init__()` push the elements of `iterable` to the front?
+3. How many steps do `push_front()`, `pop_front()` and `lst[i]` take for a list `lst` of $n$ elements? How many steps does `for x in lst` take, if the class has no method `__iter__()` and Python calls `__getitem__()` with the indices 0, 1, 2, ...? Measure the time of `list(lst)` for $n$ = 1000, 2000 and 4000.
+4. Add a method `__iter__()`, a generator function that follows the references `next` from the head. How many steps does `for x in lst` take now? Measure the time of `list(lst)` again. Which of the other methods become simpler with `__iter__()`? Does `value in lst` need a method `__contains__()`?
+5. Which of the classes `Stack` of Exercise 9.6 and `Queue` of Exercise 10.5 can be implemented with `LinkedList` so that all their operations take a constant number of steps, and what needs to be added for the other?
+
+:::
+
+## 4. Generator expressions
+
+A list comprehension in round brackets instead of square ones is a *generator expression*. It returns a generator, which computes the elements only when they are requested:
+
+```python
+>>> squares = (x * x for x in range(10**12))
+>>> squares
+<generator object <genexpr> at 0x7f8b2c1d4f20>
+>>> next(squares), next(squares), next(squares)
+(0, 1, 4)
+>>> sum(x * x for x in range(1001))
+333833500
+```
+
+When a generator expression is the only argument of a function, its own brackets may be omitted, as in `sum(x * x for x in range(1001))` above, or in `sum(k * k for k in range(200))` of Exercise 10.7. A list comprehension builds the whole list in memory first; a generator expression gives the elements one by one, so `sum(x * x for x in range(10**8))` needs almost no memory, while `sum([x * x for x in range(10**8)])` needs several gigabytes. Use a list comprehension when the list itself is needed, e.g. to be traversed twice or indexed, and a generator expression when the elements are only passed on.
+
+Generators can be chained into a *pipeline*, in which each stage processes one element at a time. The following lines find the largest number in a text file with one number per line, skipping empty lines and comments, without reading the whole file into memory:
+
+```python
+with open('measurements.txt', encoding='utf-8') as f:
+    lines = (line.strip() for line in f)
+    numbers = (float(line) for line in lines if line and not line.startswith('#'))
+    print(max(numbers))
+```
+
+No line is read before `max()` requests the first number. Each number requested by `max()` makes `numbers` request lines from `lines`, which reads them from `f`. The whole computation must take place inside the `with` statement: after it the file is closed, and the generators would raise `ValueError: I/O operation on closed file`.
+
+::: {.callout-tip #exercise-11-8 title="Exercise 11.8"}
+
+1. Compare `sys.getsizeof([x * x for x in range(10**6)])` with `sys.getsizeof(x * x for x in range(10**6))`. Why does the second size not depend on the number of elements? (`sys.getsizeof()` does not count the elements of the list, only the references to them.)
+2. Create a file `data.txt` with 1 000 000 numbers drawn with `random.gauss(10, 2)`, one per line, using the method `writelines()` of a file with a generator expression of the lines.
+3. Write a generator function `read_numbers(path)` that yields the numbers of such a file as floats, skipping empty lines and lines starting with `#`. A line that is not a number raises `ValueError` with its number in the message, e.g. `line 7: 'abc' is not a number`. *Hint*: `enumerate(f, start=1)`.
+4. Compute the mean of the numbers in `data.txt` with `statistics.fmean(read_numbers('data.txt'))`, and their variance with `WelfordStats` of Exercise 9.9 or with `statistics.variance()`. Is the variance close to $2^2 = 4$?
+5. Why does `nums = read_numbers('data.txt')` followed by `max(nums), min(nums)` raise `ValueError`? How can both values be computed in one pass, without a list?
+
+:::
+
+## 5. The `itertools` module
+
+The module `itertools` of the standard library provides functions that create iterators, among them:
+
+* `count(start=0, step=1)`, the infinite sequence `start`, `start + step`, ...;
+* `islice(iterable, stop)` and `islice(iterable, start, stop, step=1)`, which do with any iterable what slicing does with sequences;
+* `takewhile(predicate, iterable)`, giving the elements as long as the predicate is true for them;
+* `chain(iterable_1, iterable_2, ...)`, giving the elements of the first iterable, then those of the second one, and so on;
+* `accumulate(iterable, function)`, giving the partial results of `functools.reduce()` (Lab 7), by default the partial sums;
+* `cycle(iterable)`, which you wrote in Exercise 11.5.
+
+```python
+>>> from itertools import accumulate, chain, count, islice, takewhile
+>>> list(islice(fibonacci(), 10))
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+>>> list(takewhile(lambda f: f < 100, fibonacci()))
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+>>> list(accumulate([3, 1, 4, 1, 5])), list(accumulate([3, 1, 4, 1, 5], max))
+([3, 4, 8, 9, 14], [3, 3, 4, 4, 5])
+>>> list(chain('ab', [1, 2]))
+['a', 'b', 1, 2]
+>>> next(n for n in count(1) if n * n > 2026)
+46
+```
+
+The last line shows a common idiom: `next()` applied to a generator expression returns its first element, here the first element of an infinite sequence that satisfies a condition. The [documentation](https://docs.python.org/3/library/itertools.html) of the module lists more functions and recipes built from them.
+
+::: {.callout-tip #exercise-11-9 title="Exercise 11.9"}
+
+Compute with single expressions, using `fibonacci()`, generator expressions and the functions of `itertools`, but no loops or lists built in advance:
+
+1. the list of the first 10 even Fibonacci numbers;
+2. the sum of the even Fibonacci numbers smaller than 4 000 000;
+3. the index $n$ of the first Fibonacci number $F_n$ with 100 decimal digits;
+4. the list of the running means of the list `data`, i.e. the values returned by `running_avg()` of Exercise 8.5 for its successive elements. *Hint*: `accumulate()` and `enumerate(..., start=1)`;
+5. the list of the first 20 terms of the sequence $1, 2, 2, 3, 3, 3, 4, 4, 4, 4, \ldots$, in which $k$ is repeated $k$ times.
+
+:::
+
+## 6. Challenge (optional)
+
+::: {.callout-tip #exercise-11-10 title="Exercise 11.10 (challenge)"}
+
+The sieve of Eratosthenes finds the primes up to a bound fixed in advance. Write infinite generators of all primes.
+
+1. `primes_trial()` checks whether $n = 2, 3, 4, \ldots$ is divisible by one of the primes $p \leq \sqrt{n}$ found so far, kept in a list. Use `takewhile()` and `any()`.
+2. `primes_sieve()` is an incremental sieve. It keeps a dictionary whose keys are the nearest composite numbers that the primes found so far will cross out, and whose values are the lists of these primes. For $n = 2, 3, 4, \ldots$: if $n$ is not a key, it is a prime; yield it and add the key $n^2$ with the value `[n]`. Otherwise, remove the key $n$, and move each prime $p$ of its list to the key $n + p$. The method `d.setdefault(key, [])` returns `d[key]`, after setting it to `[]` if the key is missing, so `d.setdefault(n + p, []).append(p)` does the move.
+3. Why is it enough to add the key $n^2$, and not $2n$, for a new prime $n$? How many keys does the dictionary have after the first $k$ primes have been yielded?
+4. Check that both generators give the same first 10 000 primes. Compare the times of `list(islice(primes_trial(), k))` and `list(islice(primes_sieve(), k))` for $k = 10^4$ and $10^5$.
+5. Count the primes below $10^6$ with `takewhile()`, and compare the result with $x / \ln x$ for $x = 10^6$.
+
+:::
