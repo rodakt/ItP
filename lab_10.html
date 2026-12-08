@@ -444,14 +444,8 @@ window.Quarto = {
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> [p, Point(<span class="fl">0.5</span>, <span class="op">-</span><span class="dv">1</span>)]</span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>[Point(<span class="dv">3</span>, <span class="dv">4</span>), Point(<span class="fl">0.5</span>, <span class="op">-</span><span class="dv">1</span>)]</span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="ss">f'</span><span class="sc">{</span>p<span class="sc">}</span><span class="ss"> is </span><span class="sc">{</span>p<span class="sc">!r}</span><span class="ss">'</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">'(3, 4) is Point(3, 4)'</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">eval</span>(<span class="bu">repr</span>(p)).distance(p)</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fl">0.0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The built-in function <code>eval(s)</code> evaluates the string <code>s</code> as a Python expression; use it only on strings you trust.</p>
-<ol type="1">
-<li>What do <code>p</code> and <code>print([p])</code> show if the class defines only <code>__str__()</code>? And if it defines only <code>__repr__()</code>?</li>
-<li>Use <code>type(self).__name__</code> (Lab 9) instead of the name <code>Point</code> in <code>__repr__()</code>. Why is it better? <em>Hint</em>: consider a subclass of <code>Point</code>.</li>
-</ol>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">'(3, 4) is Point(3, 4)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>What do <code>p</code> and <code>print([p])</code> show if the class defines only <code>__str__()</code>? And if it defines only <code>__repr__()</code>?</p>
 </div>
 </div>
 </section>
@@ -536,7 +530,6 @@ window.Quarto = {
 <span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    ...</span>
 <span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="pp">TypeError</span>: <span class="st">'&lt;'</span> <span class="kw">not</span> supported between instances of <span class="st">'Version'</span> <span class="kw">and</span> <span class="st">'str'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ol type="1">
-<li>Keep the components as a tuple of integers. Which tuple should <code>__eq__()</code>, <code>__lt__()</code> and <code>__hash__()</code> compare and hash, so that <code>Version('2') == Version('2.0')</code> and the hashes agree?</li>
 <li>Why do <code>sorted()</code>, <code>max()</code> and <code>&gt;</code> work, although you defined only <code>__lt__()</code>? What does <code>Version('1') &lt;= Version('2')</code> do?</li>
 <li>In Lab 7 you sorted such strings with a key function, e.g.&nbsp;<code>sorted(strings, key=lambda s: tuple(map(int, s.split('.'))))</code>. When is a class better than a key function?</li>
 </ol>
@@ -575,7 +568,7 @@ window.Quarto = {
 <span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  File <span class="st">"&lt;stdin&gt;"</span>, line <span class="dv">1</span>, <span class="kw">in</span> <span class="op">&lt;</span>module<span class="op">&gt;</span></span>
 <span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="pp">AttributeError</span>: <span class="bu">property</span> <span class="st">'lo'</span> of <span class="st">'Interval'</span> <span class="bu">object</span> has no setter</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>(Before Python 3.11, the message is <code>can't set attribute 'lo'</code>.) The other methods of <code>Interval</code> work unchanged, since <code>self.lo</code> now reads the property. Note that <code>x.width</code> is written without round brackets, like an attribute, and it is always up to date. Compare it with the question about <code>area</code> in Exercise 9.1.</p>
-<p>A non-public attribute with a read-only property replaces a private field with a getter of C++ or Java: the value is read as <code>x.lo</code>, not as <code>x.get_lo()</code>, and it cannot be assigned from outside. Attributes that may be assigned freely stay plain attributes, without getters and setters, as Lab 9 said.</p>
+<p>A non-public attribute with a read-only property replaces a private field with a getter of C++ or Java: the value is read as <code>x.lo</code>, not as <code>x.get_lo()</code>, and it cannot be assigned from outside. Attributes that may be assigned freely stay plain attributes, without getters and setters, as Lab 9 said. If a plain attribute later needs a check or a computation, it can be turned into a property with the same name, and the code that uses it does not change; a property can also have a <em>setter</em>, a method called on assignment, defined with the decorator <code>@name.setter</code>.</p>
 <div id="exercise-10-4" class="callout callout-style-default callout-tip callout-titled" title="Exercise 10.4">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -692,6 +685,7 @@ window.Quarto = {
 <span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>(<span class="dv">3</span>, <span class="dv">1</span>, <span class="va">True</span>)</span>
 <span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">eval</span>(<span class="bu">repr</span>(q))</span>
 <span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>Queue(<span class="dv">3</span>, [<span class="dv">40</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The built-in function <code>eval(s)</code> evaluates the string <code>s</code> as a Python expression; use it only on strings you trust. The last example checks that <code>repr(q)</code> recreates the queue, as the <code>repr()</code> of Section 2 should: it works only if <code>__init__()</code> accepts what <code>__repr__()</code> writes.</p>
 <p><a href="https://github.com/rodakt/ItP/blob/2026-27/tests/lab_10/test_ring_queue.py">Here</a> you can find <code>unittest</code> tests of the class (Lab 6). Save them as <code>test_ring_queue.py</code> in the directory of your <code>ring_queue.py</code> and run them.</p>
 <ol type="1">
 <li>Why does <code>bool(q)</code> work without a method <code>__bool__()</code>? Why do <code>len(q)</code> and <code>if q:</code> make the methods <code>size()</code> and <code>is_empty()</code> of the class <code>Stack</code> of Exercise 9.6 unnecessary?</li>
