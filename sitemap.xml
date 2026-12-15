@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://rodakt.github.io/ItP/sample_final.html</loc>
+    <lastmod>2026-12-08T17:42:50.213Z</lastmod>
+  </url>
+  <url>
     <loc>https://rodakt.github.io/ItP/lab_10.html</loc>
     <lastmod>2026-12-08T06:19:19.039Z</lastmod>
   </url>
@@ -22,7 +26,7 @@
   </url>
   <url>
     <loc>https://rodakt.github.io/ItP/index.html</loc>
-    <lastmod>2026-09-25T08:42:59.959Z</lastmod>
+    <lastmod>2026-12-08T17:43:14.757Z</lastmod>
   </url>
   <url>
     <loc>https://rodakt.github.io/ItP/lab_01.html</loc>
@@ -43,5 +47,9 @@
   <url>
     <loc>https://rodakt.github.io/ItP/lab_09.html</loc>
     <lastmod>2026-11-26T19:04:46.815Z</lastmod>
+  </url>
+  <url>
+    <loc>https://rodakt.github.io/ItP/lab_11.html</loc>
+    <lastmod>2026-12-15T06:04:42.413Z</lastmod>
   </url>
 </urlset>
